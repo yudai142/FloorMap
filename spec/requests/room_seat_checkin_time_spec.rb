@@ -13,5 +13,8 @@ RSpec.describe "Room seat check-in time", type: :request do
 
     item = response.parsed_body["sessions"].find { |s| s["id"] == session.id }
     expect(item["check_in_time"]).to be_present
+
+    seat_item = response.parsed_body["seats"].find { |s| s["id"] == seat.id }
+    expect(seat_item["seat_identifier"]).to eq(seat.seat_identifier)
   end
 end

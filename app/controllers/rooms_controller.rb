@@ -159,9 +159,11 @@ class RoomsController < ApplicationController
 
     seats_data = []
     @room.seats.each do |seat|
+      identifier = (seat.seat_identifier || "").to_s.encode("UTF-8", "UTF-8", invalid: :replace, undef: :replace, replace: "")
       seat_data = {
         id: seat.id,
-        label: (seat.seat_identifier || "").to_s.encode("UTF-8", "UTF-8", invalid: :replace, undef: :replace, replace: ""),
+        label: identifier,
+        seat_identifier: identifier,
         position_x: seat.position_x,
         position_y: seat.position_y,
         row_number: seat.row_number,
