@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import TemplatePreview from '../../components/FloorPlanTemplates/TemplatePreview'
 import TemplateTabs from '../../components/FloorPlanTemplates/TemplateTabs'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
+import { PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function FloorPlanTemplatesIndex({ my_templates }) {
   const [perPage, setPerPage] = useState(12)
@@ -10,6 +11,7 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
   const pageCount = Math.max(1, Math.ceil(my_templates.length / perPage))
   const currentPage = Math.min(page, pageCount)
   const visibleTemplates = my_templates.slice((currentPage - 1) * perPage, currentPage * perPage)
+  const layout = pageLayoutFor(perPage)
 
   return (
       <div className="space-y-6">
@@ -20,7 +22,7 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
           <PageSizeSelect
             id="my-templates-per-page"
             value={perPage}
-            options={[8, 12, 16]}
+            options={PAGE_SIZE_OPTIONS}
             onChange={(count) => {
               setPerPage(count)
               setPage(1)
@@ -31,13 +33,13 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
 
         <section>
           {visibleTemplates.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className={`grid ${layout.gridClass} gap-4`}>
               {visibleTemplates.map((template) => (
                 <div
                   key={template.id}
-                  className="bg-white rounded-lg shadow hover:shadow-lg transition p-4 border-l-4 border-blue-600"
+                  className={`bg-white rounded-lg shadow hover:shadow-lg transition ${layout.padding} border-l-4 border-blue-600`}
                 >
-                  <TemplatePreview url={template.preview_image_url} name={template.name} heightClass="h-24" />
+                  <TemplatePreview url={template.preview_image_url} name={template.name} heightClass={layout.previewHeight} />
                   <h3 className="text-base font-semibold text-gray-900 mb-1 truncate">{template.name}</h3>
                   <p className="text-gray-600 text-xs mb-2 line-clamp-2">{template.description || '説明なし'}</p>
                   <div className="flex items-center justify-between text-xs text-gray-500 mb-3">

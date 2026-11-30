@@ -3,6 +3,7 @@ import TemplatePreview from '../../components/FloorPlanTemplates/TemplatePreview
 import FavoriteButton from '../../components/FloorPlanTemplates/FavoriteButton'
 import TemplateTabs from '../../components/FloorPlanTemplates/TemplateTabs'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
+import { PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function FloorPlanTemplatesPublicIndex({ public_templates, favorites_only = false }) {
   const [favoriteIds, setFavoriteIds] = useState(
@@ -30,6 +31,7 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
   const pageCount = Math.max(1, Math.ceil(filteredTemplates.length / perPage))
   const currentPage = Math.min(page, pageCount)
   const visibleTemplates = filteredTemplates.slice((currentPage - 1) * perPage, currentPage * perPage)
+  const layout = pageLayoutFor(perPage)
 
   return (
       <div className="space-y-6">
@@ -40,7 +42,7 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
           <PageSizeSelect
             id="public-templates-per-page"
             value={perPage}
-            options={[8, 12, 16]}
+            options={PAGE_SIZE_OPTIONS}
             onChange={(count) => {
               setPerPage(count)
               setPage(1)
@@ -51,13 +53,13 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
 
         <section>
           {visibleTemplates.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className={`grid ${layout.gridClass} gap-4`}>
               {visibleTemplates.map((template) => (
                 <div
                   key={template.id}
-                  className="bg-white rounded-lg shadow hover:shadow-lg transition p-4 border-l-4 border-green-600"
+                  className={`bg-white rounded-lg shadow hover:shadow-lg transition ${layout.padding} border-l-4 border-green-600`}
                 >
-                  <TemplatePreview url={template.preview_image_url} name={template.name} heightClass="h-24" />
+                  <TemplatePreview url={template.preview_image_url} name={template.name} heightClass={layout.previewHeight} />
                   <h3 className="text-base font-semibold text-gray-900 mb-1 truncate">{template.name}</h3>
                   <p className="text-gray-600 text-xs mb-1 line-clamp-2">{template.description || '説明なし'}</p>
                   <p className="text-gray-500 text-xs mb-2">作成者: {template.user.username}</p>
