@@ -28,15 +28,16 @@ export default function RoomShow() {
   const [sessions, setSessions] = useState([])
   const [seatSort, setSeatSort] = useState('number')
 
-  const seatNumber = (seat) => parseInt(String(seat.seat_identifier || '').replace(/\D/g, ''), 10) || 0
+  const seatNumber = (seat) => parseInt(String(seat.seat_identifier || seat.label || '').replace(/\D/g, ''), 10) || 0
 
   const sortedSeats = useMemo(() => {
     const activeSessionOf = (seat) => sessions.find((s) => s.seat_id === seat.id && s.status === 'active')
     return [...(seats || [])].sort((a, b) => {
+      if (seatSort === 'number') return seatNumber(a) - seatNumber(b)
       const sessionA = activeSessionOf(a)
       const sessionB = activeSessionOf(b)
       if (!!sessionA !== !!sessionB) return sessionA ? -1 : 1
-      if (sessionA && sessionB && seatSort === 'checkin') {
+      if (sessionA && sessionB) {
         const diff = (new Date(sessionA.check_in_time).getTime() || 0) - (new Date(sessionB.check_in_time).getTime() || 0)
         if (diff !== 0) return diff
       }
