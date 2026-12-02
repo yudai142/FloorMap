@@ -11,6 +11,7 @@ export default function CanvasEditor({ room, shapes_data, seats, templates, init
       currentUser={current_user}
       templates={templates}
       initialTemplateId={initial_template_id}
+      saveAsTemplateUrl={`/rooms/${room.share_token}/save_as_template`}
       persistence={{
         floorPlanUrl: `/rooms/${room.share_token}/floor_plan.json`,
         floorPlanBodyKey: 'room',

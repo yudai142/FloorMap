@@ -4,7 +4,32 @@ import { useEditorStore } from '../../store/editorStore'
 import { findFreePlacement, getShapeBounds, offsetShape, seatBounds, unionBounds } from './utils/shapeBounds'
 import Pagination, { PageSizeSelect } from '../FloorPlanTemplates/Pagination'
 
-export default function CanvasEditorPage({ entity, backHref, shapes, seats, currentUser, persistence, showAutoCheckout = true, templates, initialTemplateId }) {
+export default function CanvasEditorPage({ entity, backHref, shapes, seats, currentUser, persistence, showAutoCheckout = true, templates, initialTemplateId, saveAsTemplateUrl }) {
+  const saveAsTemplate = async () => {
+    if (useEditorStore.getState().hasUnsavedChanges) {
+      alert('未保存の変更があります。先に保存してから、テンプレートとして保存してください')
+      return
+    }
+    const name = window.prompt('テンプレート名', entity.name)
+    if (!name || !name.trim()) return
+
+    const response = await fetch(saveAsTemplateUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
+      },
+      body: JSON.stringify({ template: { name: name.trim() } }),
+    })
+    if (!response.ok) {
+      alert('テンプレートの保存に失敗しました')
+      return
+    }
+    const data = await response.json()
+    window.location.href = data.url
+  }
+
   const hasUnsavedChanges = useEditorStore((state) => state.hasUnsavedChanges)
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false)
   const [templatePage, setTemplatePage] = useState(1)
@@ -303,6 +328,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
         initialShapes={shapes || []}
         initialSeats={seats || []}
         onSave={handleSaveCanvas}
+        onSaveAsTemplate={saveAsTemplateUrl ? saveAsTemplate : undefined}
         canvasSize={canvasSize}
         onCanvasSizeChange={setCanvasSize}
         persistence={persistence}
