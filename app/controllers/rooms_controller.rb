@@ -1,5 +1,5 @@
 class RoomsController < ApplicationController
-  before_action :set_room, only: [ :show, :edit, :update, :destroy, :canvas_data, :canvas_editor, :floor_plan, :update_auto_checkout_settings, :preview_svg ]
+  before_action :set_room, only: [ :show, :edit, :update, :destroy, :canvas_data, :canvas_editor, :floor_plan, :update_auto_checkout_settings, :preview_svg, :save_as_template ]
   skip_before_action :authenticate_user!, only: [ :show, :canvas_data, :update_auto_checkout_settings ]
 
   def index
@@ -13,6 +13,28 @@ class RoomsController < ApplicationController
       current_user: current_user.as_json(only: [ :id, :email, :role ]),
       auth: auth_props
     }
+  end
+
+  def save_as_template
+    authorize @room, :canvas_editor?
+
+    template = current_user.floor_plan_templates.build(
+      name: params.dig(:template, :name).presence || @room.name,
+      description: "",
+      is_public: false,
+      floor_plan_data: @room.floor_plan_data || []
+    )
+
+    FloorPlanTemplate.transaction do
+      template.save!
+      @room.seats.where.not(position_x: nil, position_y: nil).order(:id).each do |seat|
+        template.template_seats.create!(position_x: seat.position_x, position_y: seat.position_y, seat_type: seat.seat_type)
+      end
+    end
+
+    render json: { id: template.id, url: floor_plan_template_path(template) }, status: :created
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { errors: e.record.errors.messages }, status: :unprocessable_entity
   end
 
   def preview_svg

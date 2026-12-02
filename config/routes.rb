@@ -61,6 +61,7 @@ Rails.application.routes.draw do
     end
     member do
       get :preview_svg
+      post :save_as_template
       get :canvas_editor
       get :canvas_data
       patch :floor_plan
