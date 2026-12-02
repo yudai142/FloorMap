@@ -12,7 +12,7 @@ import { svgToPngBlob } from './utils/previewImage'
 import { getShapeBounds, isBoundsInside, offsetShape } from './utils/shapeBounds'
 import './Canvas.css'
 
-export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, canvasSize, onCanvasSizeChange, persistence }) {
+export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, onSaveAsTemplate, canvasSize, onCanvasSizeChange, persistence }) {
   const svgRef = useRef(null)
   const svgContainerRef = useRef(null)
   const scrollContainerRef = useRef(null)
@@ -767,6 +767,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
         onUndo={undo}
         onRedo={redo}
         onSave={handleSave}
+        onSaveAsTemplate={onSaveAsTemplate}
         isSaving={isSaving}
         hasUnsavedChanges={hasUnsavedChanges}
         historyIndex={historyIndex}
