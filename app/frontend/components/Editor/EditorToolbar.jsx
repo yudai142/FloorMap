@@ -229,7 +229,7 @@ export default function EditorToolbar({
             className="btn btn-lg gap-2 font-bold text-slate-900 bg-indigo-200 border-2 border-indigo-400 rounded-lg hover:bg-indigo-300"
           >
             <span className="text-2xl">📋</span>
-            <span className="hidden sm:inline">テンプレート保存</span>
+            <span className="hidden sm:inline">テンプレートとして保存</span>
           </button>
         )}
 
