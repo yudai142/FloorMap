@@ -27,11 +27,13 @@ export default function RoomShow() {
   const [seats, setSeats] = useState(initialSeats || [])
   const [sessions, setSessions] = useState([])
   const [seatSort, setSeatSort] = useState('number')
+  const [seatFilter, setSeatFilter] = useState('all')
 
   const seatNumber = (seat) => parseInt(String(seat.seat_identifier || seat.label || '').replace(/\D/g, ''), 10) || 0
 
+  const activeSessionOf = (seat) => sessions.find((s) => s.seat_id === seat.id && s.status === 'active')
+
   const sortedSeats = useMemo(() => {
-    const activeSessionOf = (seat) => sessions.find((s) => s.seat_id === seat.id && s.status === 'active')
     return [...(seats || [])].sort((a, b) => {
       if (seatSort === 'number') return seatNumber(a) - seatNumber(b)
       const sessionA = activeSessionOf(a)
@@ -44,6 +46,11 @@ export default function RoomShow() {
       return seatNumber(a) - seatNumber(b)
     })
   }, [seats, sessions, seatSort])
+
+  const visibleSeats = useMemo(
+    () => (seatFilter === 'occupied' ? sortedSeats.filter((seat) => activeSessionOf(seat)) : sortedSeats),
+    [sortedSeats, sessions, seatFilter]
+  )
   const [currentSession, setCurrentSession] = useState(initialSession)
   const [autoCheckoutEnabled, setAutoCheckoutEnabled] = useState(false)
   const [autoCheckoutTime, setAutoCheckoutTime] = useState('')
@@ -830,32 +837,59 @@ export default function RoomShow() {
 
           <div className="panel-header flex items-center justify-between gap-2">
             <h2>座席ステータス一覧</h2>
-            <div className="flex gap-1">
-              {[
-                { key: 'number', label: '番号順' },
-                { key: 'checkin', label: '着席順' },
-              ].map((option) => (
-                <button
-                  key={option.key}
-                  type="button"
-                  onClick={() => setSeatSort(option.key)}
-                  aria-pressed={seatSort === option.key}
-                  className={`px-3 py-1 rounded border text-xs font-medium ${
-                    seatSort === option.key
-                      ? 'bg-blue-600 border-blue-600 text-white'
-                      : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
+            <div className="flex gap-3">
+              <div className="flex gap-1">
+                {[
+                  { key: 'all', label: 'すべて' },
+                  { key: 'occupied', label: '着席中のみ' },
+                ].map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setSeatFilter(option.key)}
+                    aria-pressed={seatFilter === option.key}
+                    className={`px-3 py-1 rounded border text-xs font-medium ${
+                      seatFilter === option.key
+                        ? 'bg-blue-600 border-blue-600 text-white'
+                        : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-1">
+                {[
+                  { key: 'number', label: '番号順' },
+                  { key: 'checkin', label: '着席順' },
+                ].map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setSeatSort(option.key)}
+                    aria-pressed={seatSort === option.key}
+                    className={`px-3 py-1 rounded border text-xs font-medium ${
+                      seatSort === option.key
+                        ? 'bg-blue-600 border-blue-600 text-white'
+                        : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="seats-table-container">
             {seats && seats.length > 0 ? (
+              visibleSeats.length === 0 ? (
+                <div className="empty-state">
+                  <p>着席中の座席はありません</p>
+                </div>
+              ) : (
               <div className="seats-grid">
-                {sortedSeats.map((seat) => {
+                {visibleSeats.map((seat) => {
                   const session = sessions.find(s => s.seat_id === seat.id && s.status === 'active')
                   return (
                     <div key={seat.id} className="seat-item">
@@ -898,6 +932,7 @@ export default function RoomShow() {
                   )
                 })}
               </div>
+              )
             ) : (
               <div className="empty-state">
                 <p>座席が登録されていません</p>
