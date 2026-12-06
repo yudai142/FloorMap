@@ -835,9 +835,9 @@ export default function RoomShow() {
           </div>
           )}
 
-          <div className="panel-header flex items-center justify-between gap-2">
+          <div className="panel-header flex flex-col items-start gap-2">
             <h2>座席ステータス一覧</h2>
-            <div className="flex gap-3">
+            <div className="flex flex-col items-start gap-2">
               <div className="flex gap-1">
                 {[
                   { key: 'all', label: 'すべて' },
