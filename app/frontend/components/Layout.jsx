@@ -2,6 +2,15 @@ import React from 'react'
 
 export default function Layout({ children, auth = {} }) {
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || ''
+  const path = window.location.pathname
+  const inRooms = path.startsWith('/rooms')
+  const inTemplates = path.startsWith('/floor_plan_templates')
+  const navLinkClass = (active) =>
+    `font-medium transition ${
+      active
+        ? 'text-blue-700 font-bold border-b-2 border-blue-600 pb-1'
+        : 'text-gray-700 hover:text-blue-600'
+    }`
 
   const handleLogout = (e) => {
     e.preventDefault()
@@ -40,13 +49,15 @@ export default function Layout({ children, auth = {} }) {
               <nav className="flex items-center space-x-4">
                 <a
                   href="/rooms"
-                  className="text-gray-700 hover:text-blue-600 font-medium transition"
+                  aria-current={inRooms ? 'page' : undefined}
+                  className={navLinkClass(inRooms)}
                 >
                   ルーム
                 </a>
                 <a
                   href="/floor_plan_templates/public"
-                  className="text-gray-700 hover:text-blue-600 font-medium transition"
+                  aria-current={inTemplates ? 'page' : undefined}
+                  className={navLinkClass(inTemplates)}
                 >
                   テンプレート
                 </a>
