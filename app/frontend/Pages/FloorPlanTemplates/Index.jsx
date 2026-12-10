@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import TemplatePreview from '../../components/FloorPlanTemplates/TemplatePreview'
 import TemplateTabs from '../../components/FloorPlanTemplates/TemplateTabs'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
-import { PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
+import { CARD_GRID_GAP, PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function FloorPlanTemplatesIndex({ my_templates }) {
   const [perPage, setPerPage] = useState(12)
@@ -14,7 +14,7 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
   const layout = pageLayoutFor(perPage)
 
   return (
-      <div className="space-y-6">
+      <div className="space-y-6 px-16">
         <h1 className="text-3xl font-bold text-gray-900">テンプレート</h1>
         <TemplateTabs active="mine" />
 
@@ -33,7 +33,7 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
 
         <section>
           {visibleTemplates.length > 0 ? (
-            <div className={`grid ${layout.gridClass} gap-4`}>
+            <div className={`grid ${layout.gridClass} ${CARD_GRID_GAP}`}>
               {visibleTemplates.map((template) => (
                 <div
                   key={template.id}
