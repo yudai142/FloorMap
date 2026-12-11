@@ -3,6 +3,7 @@ import TemplatePreview from '../../components/FloorPlanTemplates/TemplatePreview
 import FavoriteButton from '../../components/FloorPlanTemplates/FavoriteButton'
 import TemplateTabs from '../../components/FloorPlanTemplates/TemplateTabs'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
+import TemplateSearch, { filterTemplates } from '../../components/FloorPlanTemplates/TemplateSearch'
 import { CARD_GRID_GAP, PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function FloorPlanTemplatesPublicIndex({ public_templates, favorites_only = false }) {
@@ -11,6 +12,7 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
   )
   const [perPage, setPerPage] = useState(12)
   const [page, setPage] = useState(1)
+  const [query, setQuery] = useState('')
 
   const handleFavoriteChange = (templateId, favorited) => {
     setFavoriteIds((prev) => {
@@ -24,9 +26,11 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
     })
   }
 
-  const filteredTemplates = favorites_only
+  const favoriteFiltered = favorites_only
     ? public_templates.filter((template) => favoriteIds.has(template.id))
     : public_templates
+
+  const filteredTemplates = filterTemplates(favoriteFiltered, query)
 
   const pageCount = Math.max(1, Math.ceil(filteredTemplates.length / perPage))
   const currentPage = Math.min(page, pageCount)
@@ -37,6 +41,14 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
       <div className="space-y-6 px-16">
         <h1 className="text-3xl font-bold text-gray-900">テンプレート</h1>
         <TemplateTabs active={favorites_only ? 'favorites' : 'public'} />
+
+        <TemplateSearch
+          value={query}
+          onChange={(value) => {
+            setQuery(value)
+            setPage(1)
+          }}
+        />
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <PageSizeSelect
@@ -84,7 +96,11 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
             </div>
           ) : (
             <p className="text-gray-500">
-              {favorites_only ? 'お気に入りのテンプレートはありません' : '公開テンプレートはありません'}
+              {query
+                ? '検索に一致するテンプレートがありません'
+                : favorites_only
+                  ? 'お気に入りのテンプレートはありません'
+                  : '公開テンプレートはありません'}
             </p>
           )}
         </section>
