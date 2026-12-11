@@ -2,21 +2,32 @@ import React, { useState } from 'react'
 import TemplatePreview from '../../components/FloorPlanTemplates/TemplatePreview'
 import TemplateTabs from '../../components/FloorPlanTemplates/TemplateTabs'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
+import TemplateSearch, { filterTemplates } from '../../components/FloorPlanTemplates/TemplateSearch'
 import { CARD_GRID_GAP, PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function FloorPlanTemplatesIndex({ my_templates }) {
   const [perPage, setPerPage] = useState(12)
   const [page, setPage] = useState(1)
+  const [query, setQuery] = useState('')
+  const matchedTemplates = filterTemplates(my_templates, query)
 
-  const pageCount = Math.max(1, Math.ceil(my_templates.length / perPage))
+  const pageCount = Math.max(1, Math.ceil(matchedTemplates.length / perPage))
   const currentPage = Math.min(page, pageCount)
-  const visibleTemplates = my_templates.slice((currentPage - 1) * perPage, currentPage * perPage)
+  const visibleTemplates = matchedTemplates.slice((currentPage - 1) * perPage, currentPage * perPage)
   const layout = pageLayoutFor(perPage)
 
   return (
       <div className="space-y-6 px-16">
         <h1 className="text-3xl font-bold text-gray-900">テンプレート</h1>
         <TemplateTabs active="mine" />
+
+        <TemplateSearch
+          value={query}
+          onChange={(value) => {
+            setQuery(value)
+            setPage(1)
+          }}
+        />
 
         <div className="flex items-center justify-between">
           <PageSizeSelect
@@ -28,7 +39,7 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
               setPage(1)
             }}
           />
-          <span className="text-sm text-gray-500">{my_templates.length} 件</span>
+          <span className="text-sm text-gray-500">{matchedTemplates.length} 件</span>
         </div>
 
         <section>
@@ -91,7 +102,9 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
               ))}
             </div>
           ) : (
-            <p className="text-gray-500">テンプレートはまだ作成されていません</p>
+            <p className="text-gray-500">
+              {query ? '検索に一致するテンプレートがありません' : 'テンプレートはまだ作成されていません'}
+            </p>
           )}
         </section>
 
