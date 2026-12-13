@@ -3,6 +3,7 @@ import TemplatePreview from '../../components/FloorPlanTemplates/TemplatePreview
 import TemplateTabs from '../../components/FloorPlanTemplates/TemplateTabs'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
 import TemplateSearch, { filterTemplates } from '../../components/FloorPlanTemplates/TemplateSearch'
+import PageFrame from '../../components/PageFrame'
 import { CARD_GRID_GAP, PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function FloorPlanTemplatesIndex({ my_templates }) {
@@ -17,31 +18,34 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
   const layout = pageLayoutFor(perPage)
 
   return (
-      <div className="space-y-6 px-16">
-        <h1 className="text-3xl font-bold text-gray-900">テンプレート</h1>
-        <TemplateTabs active="mine" />
-
-        <TemplateSearch
-          value={query}
-          onChange={(value) => {
-            setQuery(value)
-            setPage(1)
-          }}
-        />
-
-        <div className="flex items-center justify-between">
-          <PageSizeSelect
-            id="my-templates-per-page"
-            value={perPage}
-            options={PAGE_SIZE_OPTIONS}
-            onChange={(count) => {
-              setPerPage(count)
-              setPage(1)
-            }}
-          />
-          <span className="text-sm text-gray-500">{matchedTemplates.length} 件</span>
-        </div>
-
+      <PageFrame
+        title="テンプレート"
+        description="作成したテンプレートを管理します"
+        tabs={<TemplateTabs active="mine" />}
+        count={matchedTemplates.length}
+        toolbar={
+          <>
+            <div className="min-w-[240px] flex-1">
+              <TemplateSearch
+                value={query}
+                onChange={(value) => {
+                  setQuery(value)
+                  setPage(1)
+                }}
+              />
+            </div>
+            <PageSizeSelect
+              id="my-templates-per-page"
+              value={perPage}
+              options={PAGE_SIZE_OPTIONS}
+              onChange={(count) => {
+                setPerPage(count)
+                setPage(1)
+              }}
+            />
+          </>
+        }
+      >
         <section>
           {visibleTemplates.length > 0 ? (
             <div className={`grid ${layout.gridClass} ${CARD_GRID_GAP}`}>
@@ -118,6 +122,6 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
             新規テンプレート作成
           </a>
         </div>
-      </div>
+      </PageFrame>
     )
   }
