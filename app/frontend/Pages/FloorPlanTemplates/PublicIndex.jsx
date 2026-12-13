@@ -4,6 +4,7 @@ import FavoriteButton from '../../components/FloorPlanTemplates/FavoriteButton'
 import TemplateTabs from '../../components/FloorPlanTemplates/TemplateTabs'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
 import TemplateSearch, { filterTemplates } from '../../components/FloorPlanTemplates/TemplateSearch'
+import PageFrame from '../../components/PageFrame'
 import { CARD_GRID_GAP, PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function FloorPlanTemplatesPublicIndex({ public_templates, favorites_only = false }) {
@@ -38,31 +39,34 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
   const layout = pageLayoutFor(perPage)
 
   return (
-      <div className="space-y-6 px-16">
-        <h1 className="text-3xl font-bold text-gray-900">テンプレート</h1>
-        <TemplateTabs active={favorites_only ? 'favorites' : 'public'} />
-
-        <TemplateSearch
-          value={query}
-          onChange={(value) => {
-            setQuery(value)
-            setPage(1)
-          }}
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <PageSizeSelect
-            id="public-templates-per-page"
-            value={perPage}
-            options={PAGE_SIZE_OPTIONS}
-            onChange={(count) => {
-              setPerPage(count)
-              setPage(1)
-            }}
-          />
-          <span className="text-sm text-gray-500">{filteredTemplates.length} 件</span>
-        </div>
-
+      <PageFrame
+        title="テンプレート"
+        description={favorites_only ? 'お気に入りに登録したテンプレートです' : '公開されているテンプレートを探せます'}
+        tabs={<TemplateTabs active={favorites_only ? 'favorites' : 'public'} />}
+        count={filteredTemplates.length}
+        toolbar={
+          <>
+            <div className="min-w-[240px] flex-1">
+              <TemplateSearch
+                value={query}
+                onChange={(value) => {
+                  setQuery(value)
+                  setPage(1)
+                }}
+              />
+            </div>
+            <PageSizeSelect
+              id="public-templates-per-page"
+              value={perPage}
+              options={PAGE_SIZE_OPTIONS}
+              onChange={(count) => {
+                setPerPage(count)
+                setPage(1)
+              }}
+            />
+          </>
+        }
+      >
         <section>
           {visibleTemplates.length > 0 ? (
             <div className={`grid ${layout.gridClass} ${CARD_GRID_GAP}`}>
@@ -106,6 +110,6 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
         </section>
 
         <Pagination page={currentPage} pageCount={pageCount} onChange={setPage} />
-      </div>
+      </PageFrame>
     )
   }
