@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/react'
 import { Link } from '@inertiajs/react'
 import TemplatePreview from '../../components/FloorPlanTemplates/TemplatePreview'
 import Pagination, { PageSizeSelect } from '../../components/FloorPlanTemplates/Pagination'
+import PageFrame from '../../components/PageFrame'
 import { PAGE_SIZE_OPTIONS, pageLayoutFor } from '../../components/FloorPlanTemplates/pageLayout'
 
 export default function RoomsIndex() {
@@ -95,58 +96,53 @@ export default function RoomsIndex() {
   }
 
   return (
-    <div className="rooms-page">
-      {/* メインコンテンツ */}
-      <div className="rooms-container">
-        {/* ヘッダー */}
-        <div className="rooms-header">
-          <div>
-            <h2 className="rooms-title">ルーム一覧</h2>
-            <p className="rooms-subtitle">座席配置図を管理するルームを選択または作成します</p>
+    <PageFrame
+      title="ルーム一覧"
+      description="座席配置図を管理するルームを選択または作成します"
+      action={
+        <Link href="/rooms/new" className="btn-primary">
+          + 新しいルーム
+        </Link>
+      }
+      count={filteredRooms.length}
+      toolbar={
+        <>
+          <div className="min-w-[240px] flex-1">
+            <input
+              type="text"
+              placeholder="ルーム名または説明で検索..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="ルームを検索"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
           </div>
-          <Link href="/rooms/new" className="btn-primary">
-            + 新しいルーム
-          </Link>
-        </div>
-
-        {/* 検索 & フィルタ */}
-        <div className="search-bar">
-          <input
-            type="text"
-            placeholder="ルーム名または説明で検索..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-          />
-          <div className="sort-controls">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="sort-select"
-            >
-              <option value="name">ルーム名</option>
-              <option value="created_at">作成日</option>
-            </select>
-            <button
-              onClick={() => setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')}
-              className="sort-btn"
-              title={sortDirection === 'asc' ? '昇順' : '降順'}
-            >
-              {sortDirection === 'asc' ? '↑' : '↓'}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between mb-4">
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="並び替え"
+            className="rounded-md border border-slate-300 px-2 py-2 text-sm"
+          >
+            <option value="name">ルーム名</option>
+            <option value="created_at">作成日</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')}
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50"
+            title={sortDirection === 'asc' ? '昇順' : '降順'}
+          >
+            {sortDirection === 'asc' ? '↑' : '↓'}
+          </button>
           <PageSizeSelect
             id="rooms-per-page"
             value={perPage}
             options={PAGE_SIZE_OPTIONS}
             onChange={(count) => setPerPage(count)}
           />
-          <span className="text-sm text-gray-500">{filteredRooms.length} 件</span>
-        </div>
-
+        </>
+      }
+    >
         {/* ルーム一覧 */}
         <div className="rooms-grid" style={{ "--room-cols": layout.columns }}>
           {filteredRooms.length > 0 ? (
@@ -188,7 +184,6 @@ export default function RoomsIndex() {
           )}
         </div>
         <Pagination page={currentPage} pageCount={pageCount} onChange={setPage} />
-      </div>
 
       <style>{`
         .rooms-page {
@@ -466,6 +461,6 @@ export default function RoomsIndex() {
           }
         }
       `}</style>
-    </div>
+    </PageFrame>
   )
 }
