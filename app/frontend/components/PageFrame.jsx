@@ -1,6 +1,6 @@
 import React from 'react'
 
-export default function PageFrame({ title, description, tabs, toolbar, count, action, children }) {
+export default function PageFrame({ title, description, tabs, toolbar, action, children }) {
   return (
     <div className="space-y-6 px-16">
       <header className="space-y-4">
@@ -17,7 +17,6 @@ export default function PageFrame({ title, description, tabs, toolbar, count, ac
       {toolbar && (
         <div className="flex flex-wrap items-center gap-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
           {toolbar}
-          {count !== undefined && <span className="ml-auto text-sm text-slate-500">{count} 件</span>}
         </div>
       )}
 
