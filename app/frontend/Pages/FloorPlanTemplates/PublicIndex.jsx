@@ -43,7 +43,6 @@ export default function FloorPlanTemplatesPublicIndex({ public_templates, favori
         title="テンプレート"
         description={favorites_only ? 'お気に入りに登録したテンプレートです' : '公開されているテンプレートを探せます'}
         tabs={<TemplateTabs active={favorites_only ? 'favorites' : 'public'} />}
-        count={filteredTemplates.length}
         toolbar={
           <>
             <div className="min-w-[240px] flex-1">

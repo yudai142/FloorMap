@@ -22,7 +22,6 @@ export default function FloorPlanTemplatesIndex({ my_templates }) {
         title="テンプレート"
         description="作成したテンプレートを管理します"
         tabs={<TemplateTabs active="mine" />}
-        count={matchedTemplates.length}
         toolbar={
           <>
             <div className="min-w-[240px] flex-1">

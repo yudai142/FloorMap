@@ -104,7 +104,6 @@ export default function RoomsIndex() {
           + 新しいルーム
         </Link>
       }
-      count={filteredRooms.length}
       toolbar={
         <>
           <div className="min-w-[240px] flex-1">
