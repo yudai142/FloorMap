@@ -682,7 +682,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
   }, [isResizing, dragStart, onCanvasSizeChange])
 
   return (
-    <div className="canvas-editor-container flex flex-col h-screen bg-base-100">
+    <div className="canvas-editor-container flex h-full min-h-0 flex-col bg-base-100">
       {/* Polygon Cancel/Confirm Button */}
       {currentTool === "polygon" && polygonPoints && polygonPoints.length > 0 && (
         <div className="bg-blue-100 border border-blue-300 rounded mx-4 mt-4 p-3 flex items-center justify-between">

@@ -154,7 +154,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
   }
 
   return (
-    <div className="h-screen flex flex-col bg-base-100">
+    <div className="flex h-[calc(100vh-8rem)] min-h-[560px] flex-col bg-base-100">
       {/* Header */}
       <div className="bg-white border-b border-base-300 shadow-sm">
         <div className="max-w-full px-4 py-3">
@@ -172,6 +172,26 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
               {canvasSize.width} × {canvasSize.height}px
             </span>
           </div>
+          <p className="text-sm text-slate-600 mt-1">
+            座席配置図エディタ - ツールを選択して、キャンバスをクリック・ドラッグして描画
+          </p>
+        </div>
+      </div>
+
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+        <Canvas
+          room={{ ...entity, width: canvasSize.width, height: canvasSize.height }}
+          initialShapes={shapes || []}
+          initialSeats={seats || []}
+          onSave={handleSaveCanvas}
+          onSaveAsTemplate={saveAsTemplateUrl ? saveAsTemplate : undefined}
+          canvasSize={canvasSize}
+          onCanvasSizeChange={setCanvasSize}
+          persistence={persistence}
+        />
+        </div>
+        <aside className="w-80 shrink-0 space-y-4 overflow-y-auto border-l border-slate-200 bg-white p-4">
           <div className="flex items-center gap-4 mt-2">
             <div className="flex items-center gap-2">
               <label className="text-sm text-slate-600">幅:</label>
@@ -315,24 +335,8 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
               </div>
             </div>
           )}
-
-          <p className="text-sm text-slate-600 mt-1">
-            座席配置図エディタ - ツールを選択して、キャンバスをクリック・ドラッグして描画
-          </p>
-        </div>
+        </aside>
       </div>
-
-      {/* Canvas Component */}
-      <Canvas
-        room={{ ...entity, width: canvasSize.width, height: canvasSize.height }}
-        initialShapes={shapes || []}
-        initialSeats={seats || []}
-        onSave={handleSaveCanvas}
-        onSaveAsTemplate={saveAsTemplateUrl ? saveAsTemplate : undefined}
-        canvasSize={canvasSize}
-        onCanvasSizeChange={setCanvasSize}
-        persistence={persistence}
-      />
 
       {/* Footer */}
       <div className="bg-slate-50 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 text-center">
