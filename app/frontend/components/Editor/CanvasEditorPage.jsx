@@ -33,6 +33,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
   const hasUnsavedChanges = useEditorStore((state) => state.hasUnsavedChanges)
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false)
   const [templatePage, setTemplatePage] = useState(1)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(true)
   const [templatesPerPage, setTemplatesPerPage] = useState(9)
   const pageCount = Math.max(1, Math.ceil((templates?.length || 0) / templatesPerPage))
   const pagedTemplates = (templates || []).slice((templatePage - 1) * templatesPerPage, templatePage * templatesPerPage)
@@ -171,6 +172,14 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
             <span className="badge badge-lg">
               {canvasSize.width} × {canvasSize.height}px
             </span>
+            <button
+              type="button"
+              onClick={() => setIsSettingsOpen((open) => !open)}
+              aria-expanded={isSettingsOpen}
+              className="ml-auto rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50"
+            >
+              {isSettingsOpen ? '設定を閉じる' : '設定を開く'}
+            </button>
           </div>
           <p className="text-sm text-slate-600 mt-1">
             座席配置図エディタ - ツールを選択して、キャンバスをクリック・ドラッグして描画
@@ -191,6 +200,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
           persistence={persistence}
         />
         </div>
+        {isSettingsOpen && (
         <aside className="w-80 shrink-0 space-y-4 overflow-y-auto border-l border-slate-200 bg-white p-4">
           <div className="flex items-center gap-4 mt-2">
             <div className="flex items-center gap-2">
@@ -336,6 +346,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
             </div>
           )}
         </aside>
+        )}
       </div>
 
       {/* Footer */}
