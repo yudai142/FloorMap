@@ -63,6 +63,8 @@ const pageMap = {
   'FloorPlanTemplates/Details': FloorPlanTemplatesDetails,
 }
 
+const WIDE_PAGES = ['Rooms/CanvasEditor', 'FloorPlanTemplates/CanvasEditor']
+
 createInertiaApp({
   resolve: async name => {
     const component = pageMap[name]
@@ -82,8 +84,10 @@ createInertiaApp({
     const root = createRoot(el)
     const auth = props.initialPage?.props?.auth || {}
 
+    const wide = WIDE_PAGES.includes(props.initialPage?.component)
+
     root.render(
-      <Layout auth={auth}>
+      <Layout auth={auth} wide={wide}>
         <App {...props} />
       </Layout>
     )

@@ -154,7 +154,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
   }
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] min-h-[560px] flex-col bg-base-100">
+    <div className="flex h-[calc(100vh-6rem)] min-h-[560px] flex-col bg-base-100">
       {/* Header */}
       <div className="bg-white border-b border-base-300 shadow-sm">
         <div className="max-w-full px-4 py-3">

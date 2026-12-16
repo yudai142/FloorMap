@@ -62,7 +62,7 @@ function UserMenu({ username, onLogout }) {
   )
 }
 
-export default function Layout({ children, auth = {} }) {
+export default function Layout({ children, auth = {}, wide = false }) {
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || ''
   const path = window.location.pathname
   const inRooms = path.startsWith('/rooms')
@@ -150,7 +150,7 @@ export default function Layout({ children, auth = {} }) {
       </header>
 
       {/* メインコンテンツ */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className={wide ? 'px-4 py-4' : 'mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8'}>
         {children}
       </main>
     </div>
