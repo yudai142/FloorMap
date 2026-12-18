@@ -682,7 +682,28 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
   }, [isResizing, dragStart, onCanvasSizeChange])
 
   return (
-    <div className="canvas-editor-container flex h-full min-h-0 flex-col bg-base-100">
+    <div className="canvas-editor-container flex h-full min-h-0 flex-row bg-base-100">
+      {/* Main Controls */}
+      <EditorToolbar
+        currentTool={currentTool}
+        zoom={zoom}
+        showGrid={showGrid}
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+        onZoomReset={handleZoomReset}
+        onToggleGrid={() => setShowGrid(!showGrid)}
+        onUndo={undo}
+        onRedo={redo}
+        onSave={handleSave}
+        onSaveAsTemplate={onSaveAsTemplate}
+        isSaving={isSaving}
+        hasUnsavedChanges={hasUnsavedChanges}
+        historyIndex={historyIndex}
+        historyLength={history.length}
+        vertical
+      />
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {/* Polygon Cancel/Confirm Button */}
       {currentTool === "polygon" && polygonPoints && polygonPoints.length > 0 && (
         <div className="bg-blue-100 border border-blue-300 rounded mx-4 mt-4 p-3 flex items-center justify-between">
@@ -754,25 +775,6 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
           </button>
         </div>
       )}
-
-      {/* Main Controls */}
-      <EditorToolbar
-        currentTool={currentTool}
-        zoom={zoom}
-        showGrid={showGrid}
-        onZoomIn={handleZoomIn}
-        onZoomOut={handleZoomOut}
-        onZoomReset={handleZoomReset}
-        onToggleGrid={() => setShowGrid(!showGrid)}
-        onUndo={undo}
-        onRedo={redo}
-        onSave={handleSave}
-        onSaveAsTemplate={onSaveAsTemplate}
-        isSaving={isSaving}
-        hasUnsavedChanges={hasUnsavedChanges}
-        historyIndex={historyIndex}
-        historyLength={history.length}
-      />
 
       {/* Canvas Area */}
       <div ref={scrollContainerRef} className="canvas-scroll-container flex-1 overflow-auto bg-slate-100">
@@ -979,6 +981,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
           {seats.length} 個の座席 • {shapes.length} 個の図形
         </span>
         {hasUnsavedChanges && <span className="ml-4 text-orange-600">● 未保存の変更</span>}
+      </div>
       </div>
     </div>
   )
