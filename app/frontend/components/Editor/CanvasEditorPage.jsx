@@ -34,6 +34,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false)
   const [templatePage, setTemplatePage] = useState(1)
   const [isSettingsOpen, setIsSettingsOpen] = useState(true)
+  const [saver, setSaver] = useState(null)
   const [templatesPerPage, setTemplatesPerPage] = useState(9)
   const pageCount = Math.max(1, Math.ceil((templates?.length || 0) / templatesPerPage))
   const pagedTemplates = (templates || []).slice((templatePage - 1) * templatesPerPage, templatePage * templatesPerPage)
@@ -172,14 +173,35 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
             <span className="badge badge-lg">
               {canvasSize.width} × {canvasSize.height}px
             </span>
-            <button
-              type="button"
-              onClick={() => setIsSettingsOpen((open) => !open)}
-              aria-expanded={isSettingsOpen}
-              className="ml-auto rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50"
-            >
-              {isSettingsOpen ? '設定を閉じる' : '設定を開く'}
-            </button>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => saver?.save()}
+                disabled={!saver || saver.saving}
+                aria-label="保存"
+                className="rounded-md border border-lime-500 bg-lime-400 px-4 py-1 text-sm font-bold text-slate-900 hover:bg-lime-300 disabled:opacity-60"
+              >
+                {saver?.saving ? '保存中...' : '💾 保存'}
+              </button>
+              {saveAsTemplateUrl && (
+                <button
+                  type="button"
+                  onClick={saveAsTemplate}
+                  disabled={saver?.saving}
+                  className="rounded-md border border-indigo-400 bg-indigo-200 px-4 py-1 text-sm font-bold text-slate-900 hover:bg-indigo-300 disabled:opacity-60"
+                >
+                  📋 テンプレートとして保存
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsSettingsOpen((open) => !open)}
+                aria-expanded={isSettingsOpen}
+                className="rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50"
+              >
+                {isSettingsOpen ? '設定を閉じる' : '設定を開く'}
+              </button>
+            </div>
           </div>
           <p className="text-sm text-slate-600 mt-1">
             座席配置図エディタ - ツールを選択して、キャンバスをクリック・ドラッグして描画
@@ -194,7 +216,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
           initialShapes={shapes || []}
           initialSeats={seats || []}
           onSave={handleSaveCanvas}
-          onSaveAsTemplate={saveAsTemplateUrl ? saveAsTemplate : undefined}
+          onSaveReady={setSaver}
           canvasSize={canvasSize}
           onCanvasSizeChange={setCanvasSize}
           persistence={persistence}

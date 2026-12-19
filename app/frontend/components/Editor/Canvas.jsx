@@ -12,7 +12,7 @@ import { svgToPngBlob } from './utils/previewImage'
 import { getShapeBounds, isBoundsInside, offsetShape } from './utils/shapeBounds'
 import './Canvas.css'
 
-export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, onSaveAsTemplate, canvasSize, onCanvasSizeChange, persistence }) {
+export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, onSaveReady, canvasSize, onCanvasSizeChange, persistence }) {
   const svgRef = useRef(null)
   const svgContainerRef = useRef(null)
   const scrollContainerRef = useRef(null)
@@ -377,6 +377,10 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
     }
   }, [room, shapes, seats, canvasSize, persistence, getCsrfToken, onSave, mergeSeat, uploadPreview, saveChanges])
 
+  useEffect(() => {
+    onSaveReady?.({ save: handleSave, saving: isSaving })
+  }, [handleSave, isSaving, onSaveReady])
+
   const handleMouseDown = useCallback((e) => {
     // Right-click: complete polygon
     if (e.button === 2 && currentTool === 'polygon' && polygonPoints && polygonPoints.length >= 3) {
@@ -694,10 +698,6 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
         onToggleGrid={() => setShowGrid(!showGrid)}
         onUndo={undo}
         onRedo={redo}
-        onSave={handleSave}
-        onSaveAsTemplate={onSaveAsTemplate}
-        isSaving={isSaving}
-        hasUnsavedChanges={hasUnsavedChanges}
         historyIndex={historyIndex}
         historyLength={history.length}
         vertical
