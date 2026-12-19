@@ -48,6 +48,48 @@ export default function EditorToolbar({
     { name: 'グレー', value: '#6b7280' },
   ]
 
+  const saveControls = (
+    <>
+
+          {/* Save Button Group */}
+          <button
+            onClick={onSave}
+            aria-label="保存"
+            disabled={isSaving}
+            className={`btn btn-lg gap-2 font-bold transition-all text-slate-900 bg-lime-400 border-2 border-lime-500 rounded-lg ${
+              hasUnsavedChanges
+                ? 'shadow-lg hover:shadow-xl'
+                : 'hover:bg-lime-300'
+            }`}
+          >
+              {isSaving ? (
+                <>
+                  <span className="loading loading-spinner loading-sm"></span>
+                  保存中...
+                </>
+              ) : (
+                <>
+                  <span className="text-2xl">💾</span>
+                  <span className={labelClass}>保存</span>
+                </>
+              )}
+          </button>
+
+          {onSaveAsTemplate && (
+            <button
+              type="button"
+              onClick={onSaveAsTemplate}
+            aria-label="テンプレートとして保存"
+              disabled={isSaving}
+              className="btn btn-lg gap-2 font-bold text-slate-900 bg-indigo-200 border-2 border-indigo-400 rounded-lg hover:bg-indigo-300"
+            >
+              <span className="text-2xl">📋</span>
+              <span className={labelClass}>テンプレートとして保存</span>
+            </button>
+          )}
+    </>
+  )
+
   return (
     <div
       className={
@@ -57,6 +99,8 @@ export default function EditorToolbar({
       }
     >
       <div className={vertical ? 'flex flex-col gap-3 p-2' : 'flex gap-3 p-4 flex-wrap'}>
+        {vertical && saveControls}
+        {vertical && <div className="border-t border-slate-200"></div>}
         {/* Tool Selection Group */}
         <div className="border-2 border-blue-300 rounded-lg p-3 bg-blue-50 shadow-sm">
           <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-1 flex-wrap'}>
@@ -204,43 +248,8 @@ export default function EditorToolbar({
           </div>
         </div>
 
-        <div className="flex-1"></div>
-
-        {/* Save Button Group */}
-        <button
-          onClick={onSave}
-          disabled={isSaving}
-          className={`btn btn-lg gap-2 font-bold transition-all text-slate-900 bg-lime-400 border-2 border-lime-500 rounded-lg ${
-            hasUnsavedChanges
-              ? 'shadow-lg hover:shadow-xl'
-              : 'hover:bg-lime-300'
-          }`}
-        >
-            {isSaving ? (
-              <>
-                <span className="loading loading-spinner loading-sm"></span>
-                保存中...
-              </>
-            ) : (
-              <>
-                <span className="text-2xl">💾</span>
-                <span className={labelClass}>保存</span>
-              </>
-            )}
-        </button>
-
-        {onSaveAsTemplate && (
-          <button
-            type="button"
-            onClick={onSaveAsTemplate}
-            disabled={isSaving}
-            className="btn btn-lg gap-2 font-bold text-slate-900 bg-indigo-200 border-2 border-indigo-400 rounded-lg hover:bg-indigo-300"
-          >
-            <span className="text-2xl">📋</span>
-            <span className={labelClass}>テンプレートとして保存</span>
-          </button>
-        )}
-
+        {!vertical && <div className="flex-1"></div>}
+        {!vertical && saveControls}
       </div>
     </div>
   )
