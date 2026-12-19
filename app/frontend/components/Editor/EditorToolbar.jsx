@@ -3,6 +3,7 @@ import { useEditorStore } from '../../store/editorStore'
 import './EditorToolbar.css'
 
 export default function EditorToolbar({
+  vertical = false,
   currentTool,
   zoom,
   showGrid,
@@ -12,15 +13,15 @@ export default function EditorToolbar({
   onToggleGrid,
   onUndo,
   onRedo,
-  onSave,
-  isSaving,
-  hasUnsavedChanges,
   historyIndex,
   historyLength,
 }) {
-  const { setCurrentTool, drawMode, setDrawMode, selectedColor, setSelectedColor } = useEditorStore()
+  const { setCurrentTool, drawMode, setDrawMode, selectedColor, setSelectedColor, selectedElements, clearSelection } = useEditorStore()
+  const hasSelection = selectedElements.length > 0
+  const labelClass = vertical ? 'hidden' : 'hidden sm:inline'
 
   const tools = [
+    { id: 'select', label: '選択', emoji: '↖' },
     { id: 'seat', label: '座席', emoji: '🪑' },
     { id: 'line', label: '直線', emoji: '—' },
     { id: 'rectangle', label: '四角形', emoji: '▭' },
@@ -44,17 +45,27 @@ export default function EditorToolbar({
   ]
 
   return (
-    <div className="editor-toolbar bg-base-100 border-b border-base-300 shadow-sm">
-      <div className="flex gap-3 p-4 flex-wrap">
+    <div
+      className={
+        vertical
+          ? 'editor-toolbar flex h-full w-28 shrink-0 flex-col overflow-y-auto border-r border-base-300 bg-base-100 shadow-sm'
+          : 'editor-toolbar bg-base-100 border-b border-base-300 shadow-sm'
+      }
+    >
+      <div className={vertical ? 'flex flex-col gap-3 p-2' : 'flex gap-3 p-4 flex-wrap'}>
         {/* Tool Selection Group */}
         <div className="border-2 border-blue-300 rounded-lg p-3 bg-blue-50 shadow-sm">
-          <div className="flex gap-1 flex-wrap">
-            {tools.map((tool) => (
+          <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-1 flex-wrap'}>
+            {tools.map((tool) => {
+              const isDeselect = tool.id === 'select' && hasSelection
+              return (
               <button
                 key={tool.id}
-                onClick={() => setCurrentTool(tool.id)}
+                onClick={() => (isDeselect ? clearSelection() : setCurrentTool(tool.id))}
                 className={`btn btn-sm gap-1 font-medium transition-all text-slate-900 border-2 ${
-                  currentTool === tool.id
+                  isDeselect
+                    ? 'btn-warning border-slate-900 shadow-lg'
+                    : currentTool === tool.id
                     ? tool.id === 'delete'
                       ? 'btn-error border-slate-900 shadow-lg'
                       : 'btn-info border-slate-900 shadow-lg'
@@ -62,18 +73,21 @@ export default function EditorToolbar({
                     ? 'btn-error btn-outline hover:btn-error'
                     : 'btn-outline hover:border-blue-400 hover:bg-blue-100 border-slate-300'
                 }`}
-                title={tool.label}
+                title={isDeselect ? '選択解除' : tool.label}
               >
-                <span className="text-lg">{tool.emoji}</span>
-                <span className="hidden sm:inline text-sm">{tool.label}</span>
+                <span className="text-lg">{isDeselect ? '✕' : tool.emoji}</span>
+                <span className={`${labelClass} text-sm`}>
+                  {isDeselect ? `選択解除 (${selectedElements.length})` : tool.label}
+                </span>
               </button>
-            ))}
+              )
+            })}
           </div>
         </div>
 
         {/* History Controls Group */}
         <div className="border-2 border-orange-300 rounded-lg p-3 bg-orange-50 shadow-sm">
-          <div className="flex gap-2 items-center">
+          <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
             <span className="text-xs font-bold text-orange-700">編集:</span>
             <button
               onClick={onUndo}
@@ -82,7 +96,7 @@ export default function EditorToolbar({
               title="戻す (Ctrl+Z)"
             >
               <span className="text-lg">↶</span>
-              <span className="hidden sm:inline">戻す</span>
+              <span className={labelClass}>戻す</span>
             </button>
             <button
               onClick={onRedo}
@@ -91,7 +105,7 @@ export default function EditorToolbar({
               title="やり直す (Ctrl+Y)"
             >
               <span className="text-lg">↷</span>
-              <span className="hidden sm:inline">やり直す</span>
+              <span className={labelClass}>やり直す</span>
             </button>
           </div>
         </div>
@@ -99,7 +113,7 @@ export default function EditorToolbar({
         {/* Draw Mode Group */}
         {['line', 'rectangle', 'circle', 'arrow', 'polygon'].includes(currentTool) && (
           <div className="border-2 border-purple-300 rounded-lg p-3 bg-purple-50 shadow-sm">
-            <div className="flex gap-2 items-center">
+            <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
               <span className="text-xs font-bold text-purple-700">描画:</span>
               <button
                 onClick={() => setDrawMode('click')}
@@ -127,9 +141,9 @@ export default function EditorToolbar({
 
         {/* Color Picker Group */}
         <div className="border-2 border-green-300 rounded-lg p-3 bg-green-50 shadow-sm">
-          <div className="flex gap-2 items-center">
-            <span className="text-xs font-bold text-green-700 hidden sm:inline">色:</span>
-            <div className="flex gap-2">
+          <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
+            <span className={`text-xs font-bold text-green-700 ${labelClass}`}>色:</span>
+            <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-2'}>
               {colorPresets.map((preset) => (
                 <button
                   key={preset.value}
@@ -149,7 +163,7 @@ export default function EditorToolbar({
 
         {/* Grid & Zoom Group */}
         <div className="border-2 border-cyan-300 rounded-lg p-3 bg-cyan-50 shadow-sm">
-          <div className="flex gap-2 items-center flex-wrap">
+          <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center flex-wrap'}>
             <button
               onClick={onToggleGrid}
               className={`btn btn-sm gap-1 font-medium transition-all border-2 text-slate-900 ${
@@ -159,9 +173,9 @@ export default function EditorToolbar({
               }`}
             >
               <span className="text-lg">⊞</span>
-              <span className="hidden sm:inline">グリッド</span>
+              <span className={labelClass}>グリッド</span>
             </button>
-            <span className="text-xs font-bold text-cyan-700 hidden sm:inline">ズーム:</span>
+            <span className={`text-xs font-bold text-cyan-700 ${labelClass}`}>ズーム:</span>
             <button
               onClick={onZoomOut}
               className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
@@ -185,31 +199,6 @@ export default function EditorToolbar({
             </button>
           </div>
         </div>
-
-        <div className="flex-1"></div>
-
-        {/* Save Button Group */}
-        <button
-          onClick={onSave}
-          disabled={isSaving}
-          className={`btn btn-lg gap-2 font-bold transition-all text-slate-900 bg-lime-400 border-2 border-lime-500 rounded-lg ${
-            hasUnsavedChanges
-              ? 'shadow-lg hover:shadow-xl'
-              : 'hover:bg-lime-300'
-          }`}
-        >
-            {isSaving ? (
-              <>
-                <span className="loading loading-spinner loading-sm"></span>
-                保存中...
-              </>
-            ) : (
-              <>
-                <span className="text-2xl">💾</span>
-                <span className="hidden sm:inline">保存</span>
-              </>
-            )}
-        </button>
 
       </div>
     </div>
