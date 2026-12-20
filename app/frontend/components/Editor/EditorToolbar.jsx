@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useEditorStore } from '../../store/editorStore'
 import './EditorToolbar.css'
 
@@ -18,7 +18,25 @@ export default function EditorToolbar({
 }) {
   const { setCurrentTool, drawMode, setDrawMode, selectedColor, setSelectedColor, selectedElements, clearSelection } = useEditorStore()
   const hasSelection = selectedElements.length > 0
-  const labelClass = vertical ? 'hidden' : 'hidden sm:inline'
+  const [showLabels, setShowLabels] = useState(() => {
+    try {
+      return window.localStorage.getItem('editorToolbarShowLabels') === 'true'
+    } catch {
+      return false
+    }
+  })
+  const toggleLabels = () => {
+    setShowLabels((value) => {
+      const next = !value
+      try {
+        window.localStorage.setItem('editorToolbarShowLabels', String(next))
+      } catch {
+        // 保存できない環境では表示の切り替えだけ行う
+      }
+      return next
+    })
+  }
+  const labelClass = vertical ? (showLabels ? 'inline' : 'hidden') : 'hidden sm:inline'
 
   const tools = [
     { id: 'select', label: '選択', emoji: '↖' },
@@ -48,14 +66,24 @@ export default function EditorToolbar({
     <div
       className={
         vertical
-          ? 'editor-toolbar flex h-full w-28 shrink-0 flex-col overflow-y-auto border-r border-base-300 bg-base-100 shadow-sm'
+          ? `editor-toolbar flex h-full ${showLabels ? 'w-44' : 'w-28'} shrink-0 flex-col overflow-y-auto border-r border-base-300 bg-base-100 shadow-sm`
           : 'editor-toolbar bg-base-100 border-b border-base-300 shadow-sm'
       }
     >
       <div className={vertical ? 'flex flex-col gap-3 p-2' : 'flex gap-3 p-4 flex-wrap'}>
+        {vertical && (
+          <button
+            type="button"
+            onClick={toggleLabels}
+            aria-pressed={showLabels}
+            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          >
+            {showLabels ? '文字あり' : 'アイコンのみ'}
+          </button>
+        )}
         {/* Tool Selection Group */}
         <div className="border-2 border-blue-300 rounded-lg p-3 bg-blue-50 shadow-sm">
-          <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-1 flex-wrap'}>
+          <div className={vertical ? (showLabels ? 'grid grid-cols-1 gap-1' : 'grid grid-cols-2 gap-1') : 'flex gap-1 flex-wrap'}>
             {tools.map((tool) => {
               const isDeselect = tool.id === 'select' && hasSelection
               return (
