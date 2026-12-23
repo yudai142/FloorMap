@@ -66,21 +66,65 @@ export default function EditorToolbar({
     <div
       className={
         vertical
-          ? `editor-toolbar flex h-full ${showLabels ? 'w-44' : 'w-28'} shrink-0 flex-col overflow-y-auto border-r border-base-300 bg-base-100 shadow-sm`
+          ? `editor-toolbar flex h-full ${showLabels ? 'w-44' : 'w-32'} shrink-0 flex-col overflow-hidden border-r border-base-300 bg-base-100 shadow-sm`
           : 'editor-toolbar bg-base-100 border-b border-base-300 shadow-sm'
       }
     >
-      <div className={vertical ? 'flex flex-col gap-3 p-2' : 'flex gap-3 p-4 flex-wrap'}>
-        {vertical && (
-          <button
-            type="button"
-            onClick={toggleLabels}
-            aria-pressed={showLabels}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
-          >
-            {showLabels ? '文字あり' : 'アイコンのみ'}
-          </button>
-        )}
+      {vertical && (
+        <div className="shrink-0 space-y-2 border-b border-slate-200 bg-base-100 p-2">
+          {vertical && (
+            <button
+              type="button"
+              onClick={toggleLabels}
+              aria-pressed={showLabels}
+              className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            >
+              {showLabels ? '文字あり' : 'アイコンのみ'}
+            </button>
+          )}
+          {/* Grid & Zoom Group */}
+          <div className={`border-2 border-cyan-300 rounded-lg bg-cyan-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
+            <div className={vertical ? 'grid grid-cols-2 items-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
+              <button
+                onClick={onToggleGrid}
+                className={`${vertical ? 'col-span-2 ' : ''}btn btn-sm gap-1 font-medium transition-all border-2 text-slate-900 ${
+                  showGrid
+                    ? 'btn-success shadow-md border-slate-900'
+                    : 'btn-outline hover:border-cyan-400 hover:bg-cyan-100 border-slate-300'
+                }`}
+              >
+                <span className="text-lg">⊞</span>
+                <span className={labelClass}>グリッド</span>
+              </button>
+              <span className={`${vertical ? 'col-span-2 ' : ''}text-xs font-bold text-cyan-700 ${labelClass}`}>ズーム:</span>
+              <div className={vertical ? 'col-span-2 flex items-center justify-between gap-0.5' : 'contents'}>
+              <button
+                onClick={onZoomOut}
+                className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
+              >
+                −
+              </button>
+              <span className={`${vertical ? 'text-xs' : 'text-sm'} font-bold ${vertical ? '' : 'w-12'} text-center text-cyan-700 bg-white rounded px-1 py-0.5`}>
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                onClick={onZoomIn}
+                className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
+              >
+                +
+              </button>
+              </div>
+              <button
+                onClick={onZoomReset}
+                className={`${vertical ? 'col-span-2 ' : ''}btn btn-xs btn-outline hover:btn-info font-bold transition-all`}
+              >
+                リセット
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      <div className={vertical ? 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2' : 'flex gap-3 p-4 flex-wrap'}>
         {/* Tool Selection Group */}
         <div className="border-2 border-blue-300 rounded-lg p-3 bg-blue-50 shadow-sm">
           <div className={vertical ? (showLabels ? 'grid grid-cols-1 gap-1' : 'grid grid-cols-2 gap-1') : 'flex gap-1 flex-wrap'}>
@@ -189,44 +233,6 @@ export default function EditorToolbar({
           </div>
         </div>
 
-        {/* Grid & Zoom Group */}
-        <div className="border-2 border-cyan-300 rounded-lg p-3 bg-cyan-50 shadow-sm">
-          <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center flex-wrap'}>
-            <button
-              onClick={onToggleGrid}
-              className={`btn btn-sm gap-1 font-medium transition-all border-2 text-slate-900 ${
-                showGrid
-                  ? 'btn-success shadow-md border-slate-900'
-                  : 'btn-outline hover:border-cyan-400 hover:bg-cyan-100 border-slate-300'
-              }`}
-            >
-              <span className="text-lg">⊞</span>
-              <span className={labelClass}>グリッド</span>
-            </button>
-            <span className={`text-xs font-bold text-cyan-700 ${labelClass}`}>ズーム:</span>
-            <button
-              onClick={onZoomOut}
-              className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
-            >
-              −
-            </button>
-            <span className="text-sm font-bold w-12 text-center text-cyan-700 bg-white rounded px-1 py-0.5">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              onClick={onZoomIn}
-              className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
-            >
-              +
-            </button>
-            <button
-              onClick={onZoomReset}
-              className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
-            >
-              リセット
-            </button>
-          </div>
-        </div>
 
       </div>
     </div>
