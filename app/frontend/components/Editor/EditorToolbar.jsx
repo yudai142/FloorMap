@@ -67,7 +67,7 @@ export default function EditorToolbar({
     <div
       className={
         vertical
-          ? `editor-toolbar flex h-full ${showLabels ? 'w-44' : 'w-32'} shrink-0 flex-col overflow-hidden border-r border-base-300 bg-base-100 shadow-sm`
+          ? `editor-toolbar order-last flex max-h-[38vh] w-full shrink-0 flex-col overflow-hidden border-t border-base-300 bg-base-100 shadow-sm md:order-none md:h-full md:max-h-none md:border-r md:border-t-0 ${showLabels ? 'md:w-44' : 'md:w-32'}`
           : 'editor-toolbar bg-base-100 border-b border-base-300 shadow-sm'
       }
     >

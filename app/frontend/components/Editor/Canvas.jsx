@@ -686,7 +686,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
   }, [isResizing, dragStart, onCanvasSizeChange])
 
   return (
-    <div className="canvas-editor-container flex h-full min-h-0 flex-row bg-base-100">
+    <div className="canvas-editor-container flex h-full min-h-0 flex-col bg-base-100 md:flex-row">
       {/* Main Controls */}
       <EditorToolbar
         currentTool={currentTool}
@@ -703,7 +703,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
         vertical
       />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {/* Polygon Cancel/Confirm Button */}
       {currentTool === "polygon" && polygonPoints && polygonPoints.length > 0 && (
         <div className="bg-blue-100 border border-blue-300 rounded mx-4 mt-4 p-3 flex items-center justify-between">
@@ -777,7 +777,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       )}
 
       {/* Canvas Area */}
-      <div ref={scrollContainerRef} className="canvas-scroll-container flex-1 overflow-auto bg-slate-100">
+      <div ref={scrollContainerRef} className="canvas-scroll-container min-h-0 flex-1 overflow-auto bg-slate-100">
         <div
           ref={svgContainerRef}
           className="canvas-container inline-block p-6"
