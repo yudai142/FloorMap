@@ -36,6 +36,7 @@ export default function EditorToolbar({
       return next
     })
   }
+  const btnSize = vertical ? 'btn-xs' : 'btn-sm'
   const labelClass = vertical ? (showLabels ? 'inline' : 'hidden') : 'hidden sm:inline'
 
   const tools = [
@@ -87,7 +88,7 @@ export default function EditorToolbar({
             <div className={vertical ? 'grid grid-cols-2 items-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
               <button
                 onClick={onToggleGrid}
-                className={`${vertical ? 'col-span-2 ' : ''}btn btn-sm gap-1 font-medium transition-all border-2 text-slate-900 ${
+                className={`${vertical ? 'col-span-2 ' : ''}btn ${btnSize} gap-1 font-medium transition-all border-2 text-slate-900 ${
                   showGrid
                     ? 'btn-success shadow-md border-slate-900'
                     : 'btn-outline hover:border-cyan-400 hover:bg-cyan-100 border-slate-300'
@@ -126,7 +127,7 @@ export default function EditorToolbar({
       )}
       <div className={vertical ? 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2' : 'flex gap-3 p-4 flex-wrap'}>
         {/* Tool Selection Group */}
-        <div className="border-2 border-blue-300 rounded-lg p-3 bg-blue-50 shadow-sm">
+        <div className={`border-2 border-blue-300 rounded-lg bg-blue-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
           <div className={vertical ? (showLabels ? 'grid grid-cols-1 gap-1' : 'grid grid-cols-2 gap-1') : 'flex gap-1 flex-wrap'}>
             {tools.map((tool) => {
               const isDeselect = tool.id === 'select' && hasSelection
@@ -134,7 +135,7 @@ export default function EditorToolbar({
               <button
                 key={tool.id}
                 onClick={() => (isDeselect ? clearSelection() : setCurrentTool(tool.id))}
-                className={`btn btn-sm gap-1 font-medium transition-all text-slate-900 border-2 ${
+                className={`btn ${btnSize} gap-1 font-medium transition-all text-slate-900 border-2 ${
                   isDeselect
                     ? 'btn-warning border-slate-900 shadow-lg'
                     : currentTool === tool.id
@@ -158,13 +159,13 @@ export default function EditorToolbar({
         </div>
 
         {/* History Controls Group */}
-        <div className="border-2 border-orange-300 rounded-lg p-3 bg-orange-50 shadow-sm">
+        <div className={`border-2 border-orange-300 rounded-lg bg-orange-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
           <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
             <span className="text-xs font-bold text-orange-700">編集:</span>
             <button
               onClick={onUndo}
               disabled={historyIndex <= 0}
-              className="btn btn-sm btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all"
+              className={`btn ${btnSize} btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all`}
               title="戻す (Ctrl+Z)"
             >
               <span className="text-lg">↶</span>
@@ -173,7 +174,7 @@ export default function EditorToolbar({
             <button
               onClick={onRedo}
               disabled={historyIndex >= historyLength - 1}
-              className="btn btn-sm btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all"
+              className={`btn ${btnSize} btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all`}
               title="やり直す (Ctrl+Y)"
             >
               <span className="text-lg">↷</span>
@@ -184,12 +185,12 @@ export default function EditorToolbar({
 
         {/* Draw Mode Group */}
         {['line', 'rectangle', 'circle', 'arrow', 'polygon'].includes(currentTool) && (
-          <div className="border-2 border-purple-300 rounded-lg p-3 bg-purple-50 shadow-sm">
+          <div className={`border-2 border-purple-300 rounded-lg bg-purple-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
             <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
               <span className="text-xs font-bold text-purple-700">描画:</span>
               <button
                 onClick={() => setDrawMode('click')}
-                className={`btn btn-sm font-medium transition-all border-2 ${
+                className={`btn ${btnSize} font-medium transition-all border-2 ${
                   drawMode === 'click'
                     ? 'btn-secondary shadow-md border-slate-900'
                     : 'btn-outline hover:border-purple-400 hover:bg-purple-100 border-slate-300'
@@ -199,7 +200,7 @@ export default function EditorToolbar({
               </button>
               <button
                 onClick={() => setDrawMode('drag')}
-                className={`btn btn-sm font-medium transition-all border-2 ${
+                className={`btn ${btnSize} font-medium transition-all border-2 ${
                   drawMode === 'drag'
                     ? 'btn-secondary shadow-md border-slate-900'
                     : 'btn-outline hover:border-purple-400 hover:bg-purple-100 border-slate-300'
@@ -212,7 +213,7 @@ export default function EditorToolbar({
         )}
 
         {/* Color Picker Group */}
-        <div className="border-2 border-green-300 rounded-lg p-3 bg-green-50 shadow-sm">
+        <div className={`border-2 border-green-300 rounded-lg bg-green-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
           <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
             <span className={`text-xs font-bold text-green-700 ${labelClass}`}>色:</span>
             <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-2'}>
