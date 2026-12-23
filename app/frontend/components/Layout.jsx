@@ -32,7 +32,7 @@ function UserMenu({ username, onLogout }) {
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
           {(username || '?').charAt(0).toUpperCase()}
         </span>
-        <span className="text-sm font-medium text-slate-700">{username}</span>
+        <span className="hidden text-sm font-medium text-slate-700 sm:inline">{username}</span>
         <span className="text-xs text-slate-400">▾</span>
       </button>
 
@@ -106,22 +106,22 @@ export default function Layout({ children, auth = {}, wide = false }) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-8">
-            <a href="/" className="text-xl font-bold text-blue-600 transition hover:text-blue-800">
+            <a href="/" className="text-lg font-bold text-blue-600 transition hover:text-blue-800 sm:text-xl">
               🗺️ FloorMap
             </a>
             {auth?.is_authenticated && (
-              <nav className="flex items-center gap-6">
+              <nav className="flex items-center gap-3 sm:gap-6">
                 <a
                   href="/rooms"
                   aria-current={inRooms ? 'page' : undefined}
-                  className={navLinkClass(inRooms)}
+                  className={`whitespace-nowrap ${navLinkClass(inRooms)}`}
                 >
                   ルーム
                 </a>
                 <a
                   href="/floor_plan_templates/public"
                   aria-current={inTemplates ? 'page' : undefined}
-                  className={navLinkClass(inTemplates)}
+                  className={`whitespace-nowrap ${navLinkClass(inTemplates)}`}
                 >
                   テンプレート
                 </a>
