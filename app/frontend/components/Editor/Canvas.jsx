@@ -690,11 +690,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       {/* Main Controls */}
       <EditorToolbar
         currentTool={currentTool}
-        zoom={zoom}
         showGrid={showGrid}
-        onZoomIn={handleZoomIn}
-        onZoomOut={handleZoomOut}
-        onZoomReset={handleZoomReset}
         onToggleGrid={() => setShowGrid(!showGrid)}
         onUndo={undo}
         onRedo={redo}
@@ -704,6 +700,14 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      {/* Zoom Bar (キャンバスの上) */}
+      <div className="flex shrink-0 items-center justify-end gap-2 border-b border-slate-200 bg-white px-3 py-1">
+        <span className="text-xs font-bold text-cyan-700">ズーム</span>
+        <button type="button" onClick={handleZoomOut} aria-label="縮小" className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 w-6 p-0 font-bold">−</button>
+        <span className="w-12 rounded bg-cyan-50 px-1 py-0.5 text-center text-xs font-bold text-cyan-700">{Math.round(zoom * 100)}%</span>
+        <button type="button" onClick={handleZoomIn} aria-label="拡大" className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 w-6 p-0 font-bold">+</button>
+        <button type="button" onClick={handleZoomReset} className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 font-bold">リセット</button>
+      </div>
       {/* Polygon Cancel/Confirm Button */}
       {currentTool === "polygon" && polygonPoints && polygonPoints.length > 0 && (
         <div className="bg-blue-100 border border-blue-300 rounded mx-4 mt-4 p-3 flex items-center justify-between">

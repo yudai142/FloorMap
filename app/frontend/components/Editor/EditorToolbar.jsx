@@ -5,11 +5,7 @@ import './EditorToolbar.css'
 export default function EditorToolbar({
   vertical = false,
   currentTool,
-  zoom,
   showGrid,
-  onZoomIn,
-  onZoomOut,
-  onZoomReset,
   onToggleGrid,
   onUndo,
   onRedo,
@@ -88,7 +84,7 @@ export default function EditorToolbar({
               {showLabels ? '文字あり' : 'アイコンのみ'}
             </button>
           )}
-          {/* Grid & Zoom Group */}
+          {/* Grid Group */}
           <div className={`border-2 border-cyan-300 rounded-lg bg-cyan-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
             <div className={vertical ? 'flex flex-wrap items-center justify-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
               <button
@@ -101,32 +97,6 @@ export default function EditorToolbar({
               >
                 <span className="text-lg">⊞</span>
                 <span className={labelClass}>グリッド</span>
-              </button>
-              <span className={`${vertical ? 'col-span-2 ' : ''}text-xs font-bold text-cyan-700 ${labelClass}`}>ズーム:</span>
-              <div className={vertical ? 'flex items-center gap-1' : 'contents'}>
-              <button
-                onClick={onZoomOut}
-                className="btn btn-xs btn-outline hover:btn-info !h-5 !min-h-0 w-5 p-0 font-bold transition-all"
-              >
-                −
-              </button>
-              <span className={`${vertical ? 'text-[11px] px-1' : 'text-sm px-1 py-0.5 w-12'} font-bold text-center text-cyan-700 bg-white rounded`}>
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                onClick={onZoomIn}
-                className="btn btn-xs btn-outline hover:btn-info !h-5 !min-h-0 w-5 p-0 font-bold transition-all"
-              >
-                +
-              </button>
-              </div>
-              <button
-                onClick={onZoomReset}
-                className={`btn btn-xs btn-outline hover:btn-info font-bold transition-all ${compactBtn}`}
-                title="ズームをリセット (100%)"
-              >
-                <span className="text-sm">↺</span>
-                <span className={labelClass}>リセット</span>
               </button>
             </div>
           </div>
