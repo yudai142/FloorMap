@@ -40,7 +40,9 @@ export default function EditorToolbar({
   const labelClass = vertical ? (showLabels ? 'inline' : 'hidden') : 'hidden sm:inline'
   // PC のサイドバーでアイコンだけ表示するときは正方形の小さいボタンにする
   const compact = vertical && !showLabels
-  const compactBtn = compact ? 'h-7 w-7 min-h-0 p-0' : ''
+  // サイドバーのボタンは文字あり・アイコンのみのどちらでも小さく収める
+  const compactBtn = vertical ? `whitespace-nowrap ${showLabels ? 'h-7 min-h-0 px-1 gap-0.5' : 'h-7 w-7 min-h-0 p-0'}` : ''
+  const labelSize = vertical ? 'text-[11px]' : 'text-sm'
 
   const tools = [
     { id: 'select', label: '選択', emoji: '↖' },
@@ -70,7 +72,7 @@ export default function EditorToolbar({
     <div
       className={
         vertical
-          ? `editor-toolbar order-last flex max-h-[38vh] w-full shrink-0 flex-col overflow-hidden border-t border-base-300 bg-base-100 shadow-sm md:order-none md:h-full md:max-h-none md:border-r md:border-t-0 ${showLabels ? 'md:w-44' : 'md:w-32'}`
+          ? `editor-toolbar order-last flex max-h-[38vh] w-full shrink-0 flex-col overflow-hidden border-t border-base-300 bg-base-100 shadow-sm md:order-none md:h-full md:max-h-none md:border-r md:border-t-0 ${showLabels ? 'md:w-52' : 'md:w-32'}`
           : 'editor-toolbar bg-base-100 border-b border-base-300 shadow-sm'
       }
     >
@@ -154,7 +156,7 @@ export default function EditorToolbar({
                 title={isDeselect ? '選択解除' : tool.label}
               >
                 <span className="text-lg">{isDeselect ? '✕' : tool.emoji}</span>
-                <span className={`${labelClass} ${vertical ? 'text-xs' : 'text-sm'}`}>
+                <span className={`${labelClass} ${labelSize}`}>
                   {isDeselect ? `選択解除 (${selectedElements.length})` : tool.label}
                 </span>
               </button>
@@ -195,7 +197,7 @@ export default function EditorToolbar({
               <span className={`text-xs font-bold text-purple-700 ${labelClass}`}>描画:</span>
               <button
                 onClick={() => setDrawMode('click')}
-                className={`btn ${btnSize} ${compact ? 'h-7 min-h-0 px-1 text-[11px]' : ''} font-medium transition-all border-2 ${
+                className={`btn ${btnSize} ${vertical ? 'h-7 min-h-0 px-1 text-[11px] whitespace-nowrap' : ''} font-medium transition-all border-2 ${
                   drawMode === 'click'
                     ? 'btn-secondary shadow-md border-slate-900'
                     : 'btn-outline hover:border-purple-400 hover:bg-purple-100 border-slate-300'
@@ -205,7 +207,7 @@ export default function EditorToolbar({
               </button>
               <button
                 onClick={() => setDrawMode('drag')}
-                className={`btn ${btnSize} ${compact ? 'h-7 min-h-0 px-1 text-[11px]' : ''} font-medium transition-all border-2 ${
+                className={`btn ${btnSize} ${vertical ? 'h-7 min-h-0 px-1 text-[11px] whitespace-nowrap' : ''} font-medium transition-all border-2 ${
                   drawMode === 'drag'
                     ? 'btn-secondary shadow-md border-slate-900'
                     : 'btn-outline hover:border-purple-400 hover:bg-purple-100 border-slate-300'
