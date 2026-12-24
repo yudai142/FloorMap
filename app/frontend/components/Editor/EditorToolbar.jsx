@@ -41,7 +41,7 @@ export default function EditorToolbar({
   // PC のサイドバーでアイコンだけ表示するときは正方形の小さいボタンにする
   const compact = vertical && !showLabels
   // サイドバーのボタンは文字あり・アイコンのみのどちらでも小さく収める
-  const compactBtn = vertical ? `whitespace-nowrap ${showLabels ? 'h-7 min-h-0 px-1 gap-0.5' : 'h-7 w-7 min-h-0 p-0'}` : ''
+  const compactBtn = vertical ? `whitespace-nowrap ${showLabels ? 'h-7 min-h-0 px-1 gap-0.5' : '!h-7 !w-7 !min-h-0 p-0'}` : ''
   const labelSize = vertical ? 'text-[11px]' : 'text-sm'
 
   const tools = [
@@ -90,7 +90,7 @@ export default function EditorToolbar({
           )}
           {/* Grid & Zoom Group */}
           <div className={`border-2 border-cyan-300 rounded-lg bg-cyan-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
-            <div className={vertical ? 'grid grid-cols-2 items-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
+            <div className={vertical ? 'flex flex-col items-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
               <button
                 onClick={onToggleGrid}
                 className={`btn ${btnSize} ${compactBtn} gap-1 font-medium transition-all border-2 text-slate-900 ${
@@ -103,19 +103,19 @@ export default function EditorToolbar({
                 <span className={labelClass}>グリッド</span>
               </button>
               <span className={`${vertical ? 'col-span-2 ' : ''}text-xs font-bold text-cyan-700 ${labelClass}`}>ズーム:</span>
-              <div className={vertical ? 'col-span-2 flex items-center justify-between gap-0.5' : 'contents'}>
+              <div className={vertical ? 'flex items-center gap-1' : 'contents'}>
               <button
                 onClick={onZoomOut}
-                className={`btn btn-xs btn-outline hover:btn-info font-bold transition-all ${compactBtn}`}
+                className="btn btn-xs btn-outline hover:btn-info !h-5 !min-h-0 w-5 p-0 font-bold transition-all"
               >
                 −
               </button>
-              <span className={`${vertical ? 'text-xs' : 'text-sm'} font-bold ${vertical ? '' : 'w-12'} text-center text-cyan-700 bg-white rounded px-1 py-0.5`}>
+              <span className={`${vertical ? 'text-[11px] px-1' : 'text-sm px-1 py-0.5 w-12'} font-bold text-center text-cyan-700 bg-white rounded`}>
                 {Math.round(zoom * 100)}%
               </span>
               <button
                 onClick={onZoomIn}
-                className={`btn btn-xs btn-outline hover:btn-info font-bold transition-all ${compactBtn}`}
+                className="btn btn-xs btn-outline hover:btn-info !h-5 !min-h-0 w-5 p-0 font-bold transition-all"
               >
                 +
               </button>
