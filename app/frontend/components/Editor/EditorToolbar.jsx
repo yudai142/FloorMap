@@ -72,7 +72,7 @@ export default function EditorToolbar({
       }
     >
       {vertical && (
-        <div className="shrink-0 space-y-2 border-b border-slate-200 bg-base-100 p-2">
+        <div className="shrink-0 space-y-1.5 border-b border-slate-200 bg-base-100 p-1.5">
           {vertical && (
             <button
               type="button"
@@ -84,11 +84,11 @@ export default function EditorToolbar({
             </button>
           )}
           {/* Grid & Zoom Group */}
-          <div className={`border-2 border-cyan-300 rounded-lg bg-cyan-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
+          <div className={`border-2 border-cyan-300 rounded-lg bg-cyan-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
             <div className={vertical ? 'grid grid-cols-2 items-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
               <button
                 onClick={onToggleGrid}
-                className={`${vertical ? 'col-span-2 ' : ''}btn ${btnSize} gap-1 font-medium transition-all border-2 text-slate-900 ${
+                className={`btn ${btnSize} gap-1 font-medium transition-all border-2 text-slate-900 ${
                   showGrid
                     ? 'btn-success shadow-md border-slate-900'
                     : 'btn-outline hover:border-cyan-400 hover:bg-cyan-100 border-slate-300'
@@ -117,18 +117,20 @@ export default function EditorToolbar({
               </div>
               <button
                 onClick={onZoomReset}
-                className={`${vertical ? 'col-span-2 ' : ''}btn btn-xs btn-outline hover:btn-info font-bold transition-all`}
+                className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
+                title="ズームをリセット (100%)"
               >
-                リセット
+                <span className="text-sm">↺</span>
+                <span className={labelClass}>リセット</span>
               </button>
             </div>
           </div>
         </div>
       )}
-      <div className={vertical ? 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2' : 'flex gap-3 p-4 flex-wrap'}>
+      <div className={vertical ? 'flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1.5' : 'flex gap-3 p-4 flex-wrap'}>
         {/* Tool Selection Group */}
-        <div className={`border-2 border-blue-300 rounded-lg bg-blue-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
-          <div className={vertical ? (showLabels ? 'grid grid-cols-1 gap-1' : 'grid grid-cols-2 gap-1') : 'flex gap-1 flex-wrap'}>
+        <div className={`border-2 border-blue-300 rounded-lg bg-blue-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
+          <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-1 flex-wrap'}>
             {tools.map((tool) => {
               const isDeselect = tool.id === 'select' && hasSelection
               return (
@@ -149,7 +151,7 @@ export default function EditorToolbar({
                 title={isDeselect ? '選択解除' : tool.label}
               >
                 <span className="text-lg">{isDeselect ? '✕' : tool.emoji}</span>
-                <span className={`${labelClass} text-sm`}>
+                <span className={`${labelClass} ${vertical ? 'text-xs' : 'text-sm'}`}>
                   {isDeselect ? `選択解除 (${selectedElements.length})` : tool.label}
                 </span>
               </button>
@@ -159,8 +161,8 @@ export default function EditorToolbar({
         </div>
 
         {/* History Controls Group */}
-        <div className={`border-2 border-orange-300 rounded-lg bg-orange-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
-          <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
+        <div className={`border-2 border-orange-300 rounded-lg bg-orange-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
+          <div className={vertical ? 'flex flex-wrap items-center gap-1' : 'flex gap-2 items-center'}>
             <span className="text-xs font-bold text-orange-700">編集:</span>
             <button
               onClick={onUndo}
@@ -185,8 +187,8 @@ export default function EditorToolbar({
 
         {/* Draw Mode Group */}
         {['line', 'rectangle', 'circle', 'arrow', 'polygon'].includes(currentTool) && (
-          <div className={`border-2 border-purple-300 rounded-lg bg-purple-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
-            <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
+          <div className={`border-2 border-purple-300 rounded-lg bg-purple-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
+            <div className={vertical ? 'flex flex-wrap items-center gap-1' : 'flex gap-2 items-center'}>
               <span className="text-xs font-bold text-purple-700">描画:</span>
               <button
                 onClick={() => setDrawMode('click')}
@@ -213,15 +215,15 @@ export default function EditorToolbar({
         )}
 
         {/* Color Picker Group */}
-        <div className={`border-2 border-green-300 rounded-lg bg-green-50 shadow-sm ${vertical ? 'p-2' : 'p-3'}`}>
-          <div className={vertical ? 'flex flex-col items-start gap-2' : 'flex gap-2 items-center'}>
+        <div className={`border-2 border-green-300 rounded-lg bg-green-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
+          <div className={vertical ? 'flex flex-wrap items-center gap-1' : 'flex gap-2 items-center'}>
             <span className={`text-xs font-bold text-green-700 ${labelClass}`}>色:</span>
-            <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-2'}>
+            <div className={vertical ? 'grid grid-cols-4 gap-1' : 'flex gap-2'}>
               {colorPresets.map((preset) => (
                 <button
                   key={preset.value}
                   onClick={() => setSelectedColor(preset.value)}
-                  className={`w-8 h-8 rounded-lg border-3 transition-all cursor-pointer shadow-sm hover:scale-110 ${
+                  className={`${vertical ? 'h-5 w-5' : 'h-8 w-8'} rounded-lg border-3 transition-all cursor-pointer shadow-sm hover:scale-110 ${
                     selectedColor === preset.value
                       ? 'border-slate-900 ring-3 ring-offset-1 ring-green-400 scale-110'
                       : 'border-slate-400 hover:border-slate-600'
