@@ -38,6 +38,9 @@ export default function EditorToolbar({
   }
   const btnSize = vertical ? 'btn-xs' : 'btn-sm'
   const labelClass = vertical ? (showLabels ? 'inline' : 'hidden') : 'hidden sm:inline'
+  // PC のサイドバーでアイコンだけ表示するときは正方形の小さいボタンにする
+  const compact = vertical && !showLabels
+  const compactBtn = compact ? 'h-7 w-7 min-h-0 p-0' : ''
 
   const tools = [
     { id: 'select', label: '選択', emoji: '↖' },
@@ -88,7 +91,7 @@ export default function EditorToolbar({
             <div className={vertical ? 'grid grid-cols-2 items-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
               <button
                 onClick={onToggleGrid}
-                className={`btn ${btnSize} gap-1 font-medium transition-all border-2 text-slate-900 ${
+                className={`btn ${btnSize} ${compactBtn} gap-1 font-medium transition-all border-2 text-slate-900 ${
                   showGrid
                     ? 'btn-success shadow-md border-slate-900'
                     : 'btn-outline hover:border-cyan-400 hover:bg-cyan-100 border-slate-300'
@@ -101,7 +104,7 @@ export default function EditorToolbar({
               <div className={vertical ? 'col-span-2 flex items-center justify-between gap-0.5' : 'contents'}>
               <button
                 onClick={onZoomOut}
-                className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
+                className={`btn btn-xs btn-outline hover:btn-info font-bold transition-all ${compactBtn}`}
               >
                 −
               </button>
@@ -110,14 +113,14 @@ export default function EditorToolbar({
               </span>
               <button
                 onClick={onZoomIn}
-                className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
+                className={`btn btn-xs btn-outline hover:btn-info font-bold transition-all ${compactBtn}`}
               >
                 +
               </button>
               </div>
               <button
                 onClick={onZoomReset}
-                className="btn btn-xs btn-outline hover:btn-info font-bold transition-all"
+                className={`btn btn-xs btn-outline hover:btn-info font-bold transition-all ${compactBtn}`}
                 title="ズームをリセット (100%)"
               >
                 <span className="text-sm">↺</span>
@@ -130,14 +133,14 @@ export default function EditorToolbar({
       <div className={vertical ? 'flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1.5' : 'flex gap-3 p-4 flex-wrap'}>
         {/* Tool Selection Group */}
         <div className={`border-2 border-blue-300 rounded-lg bg-blue-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
-          <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-1 flex-wrap'}>
+          <div className={vertical ? (compact ? 'grid grid-cols-3 gap-1' : 'grid grid-cols-2 gap-1') : 'flex gap-1 flex-wrap'}>
             {tools.map((tool) => {
               const isDeselect = tool.id === 'select' && hasSelection
               return (
               <button
                 key={tool.id}
                 onClick={() => (isDeselect ? clearSelection() : setCurrentTool(tool.id))}
-                className={`btn ${btnSize} gap-1 font-medium transition-all text-slate-900 border-2 ${
+                className={`btn ${btnSize} ${compactBtn} gap-1 font-medium transition-all text-slate-900 border-2 ${
                   isDeselect
                     ? 'btn-warning border-slate-900 shadow-lg'
                     : currentTool === tool.id
@@ -163,11 +166,11 @@ export default function EditorToolbar({
         {/* History Controls Group */}
         <div className={`border-2 border-orange-300 rounded-lg bg-orange-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
           <div className={vertical ? 'flex flex-wrap items-center gap-1' : 'flex gap-2 items-center'}>
-            <span className="text-xs font-bold text-orange-700">編集:</span>
+            <span className={`text-xs font-bold text-orange-700 ${labelClass}`}>編集:</span>
             <button
               onClick={onUndo}
               disabled={historyIndex <= 0}
-              className={`btn ${btnSize} btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all`}
+              className={`btn ${btnSize} ${compactBtn} btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all`}
               title="戻す (Ctrl+Z)"
             >
               <span className="text-lg">↶</span>
@@ -176,7 +179,7 @@ export default function EditorToolbar({
             <button
               onClick={onRedo}
               disabled={historyIndex >= historyLength - 1}
-              className={`btn ${btnSize} btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all`}
+              className={`btn ${btnSize} ${compactBtn} btn-outline hover:btn-warning disabled:btn-ghost disabled:opacity-50 gap-1 font-medium transition-all`}
               title="やり直す (Ctrl+Y)"
             >
               <span className="text-lg">↷</span>
@@ -189,20 +192,20 @@ export default function EditorToolbar({
         {['line', 'rectangle', 'circle', 'arrow', 'polygon'].includes(currentTool) && (
           <div className={`border-2 border-purple-300 rounded-lg bg-purple-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
             <div className={vertical ? 'flex flex-wrap items-center gap-1' : 'flex gap-2 items-center'}>
-              <span className="text-xs font-bold text-purple-700">描画:</span>
+              <span className={`text-xs font-bold text-purple-700 ${labelClass}`}>描画:</span>
               <button
                 onClick={() => setDrawMode('click')}
-                className={`btn ${btnSize} font-medium transition-all border-2 ${
+                className={`btn ${btnSize} ${compact ? 'h-7 min-h-0 px-1 text-[11px]' : ''} font-medium transition-all border-2 ${
                   drawMode === 'click'
                     ? 'btn-secondary shadow-md border-slate-900'
                     : 'btn-outline hover:border-purple-400 hover:bg-purple-100 border-slate-300'
                 }`}
               >
-                2点選択
+                {compact ? '2点' : '2点選択'}
               </button>
               <button
                 onClick={() => setDrawMode('drag')}
-                className={`btn ${btnSize} font-medium transition-all border-2 ${
+                className={`btn ${btnSize} ${compact ? 'h-7 min-h-0 px-1 text-[11px]' : ''} font-medium transition-all border-2 ${
                   drawMode === 'drag'
                     ? 'btn-secondary shadow-md border-slate-900'
                     : 'btn-outline hover:border-purple-400 hover:bg-purple-100 border-slate-300'
