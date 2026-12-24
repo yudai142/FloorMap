@@ -5,8 +5,6 @@ import './EditorToolbar.css'
 export default function EditorToolbar({
   vertical = false,
   currentTool,
-  showGrid,
-  onToggleGrid,
   onUndo,
   onRedo,
   historyIndex,
@@ -84,22 +82,6 @@ export default function EditorToolbar({
               {showLabels ? '文字あり' : 'アイコンのみ'}
             </button>
           )}
-          {/* Grid Group */}
-          <div className={`border-2 border-cyan-300 rounded-lg bg-cyan-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
-            <div className={vertical ? 'flex flex-wrap items-center justify-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
-              <button
-                onClick={onToggleGrid}
-                className={`btn ${btnSize} ${compactBtn} gap-1 font-medium transition-all border-2 text-slate-900 ${
-                  showGrid
-                    ? 'btn-success shadow-md border-slate-900'
-                    : 'btn-outline hover:border-cyan-400 hover:bg-cyan-100 border-slate-300'
-                }`}
-              >
-                <span className="text-lg">⊞</span>
-                <span className={labelClass}>グリッド</span>
-              </button>
-            </div>
-          </div>
         </div>
       )}
       <div className={vertical ? 'flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1.5' : 'flex gap-3 p-4 flex-wrap'}>

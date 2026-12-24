@@ -690,8 +690,6 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       {/* Main Controls */}
       <EditorToolbar
         currentTool={currentTool}
-        showGrid={showGrid}
-        onToggleGrid={() => setShowGrid(!showGrid)}
         onUndo={undo}
         onRedo={redo}
         historyIndex={historyIndex}
@@ -702,6 +700,16 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {/* Zoom Bar (キャンバスの上) */}
       <div className="flex shrink-0 items-center justify-end gap-2 border-b border-slate-200 bg-white px-3 py-1">
+        <button
+          type="button"
+          onClick={() => setShowGrid(!showGrid)}
+          aria-pressed={showGrid}
+          className={`btn btn-xs h-6 min-h-0 gap-1 font-medium border-2 text-slate-900 ${
+            showGrid ? 'btn-success border-slate-900' : 'btn-outline border-slate-300 hover:border-cyan-400 hover:bg-cyan-100'
+          }`}
+        >
+          ⊞ グリッド
+        </button>
         <span className="text-xs font-bold text-cyan-700">ズーム</span>
         <button type="button" onClick={handleZoomOut} aria-label="縮小" className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 w-6 p-0 font-bold">−</button>
         <span className="w-12 rounded bg-cyan-50 px-1 py-0.5 text-center text-xs font-bold text-cyan-700">{Math.round(zoom * 100)}%</span>
