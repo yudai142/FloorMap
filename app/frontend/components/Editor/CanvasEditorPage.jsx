@@ -205,9 +205,6 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
               </button>
             </div>
           </div>
-          <p className="mt-1 hidden text-sm text-slate-600 md:block">
-            座席配置図エディタ - ツールを選択して、キャンバスをクリック・ドラッグして描画
-          </p>
         </div>
       </div>
 
