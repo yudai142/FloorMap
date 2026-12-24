@@ -90,7 +90,7 @@ export default function EditorToolbar({
           )}
           {/* Grid & Zoom Group */}
           <div className={`border-2 border-cyan-300 rounded-lg bg-cyan-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
-            <div className={vertical ? 'flex flex-col items-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
+            <div className={vertical ? 'flex flex-wrap items-center justify-center gap-1' : 'flex gap-2 items-center flex-wrap'}>
               <button
                 onClick={onToggleGrid}
                 className={`btn ${btnSize} ${compactBtn} gap-1 font-medium transition-all border-2 text-slate-900 ${
