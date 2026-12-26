@@ -87,7 +87,7 @@ export default function EditorToolbar({
       <div className={vertical ? 'flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1.5' : 'flex gap-3 p-4 flex-wrap'}>
         {/* Tool Selection Group */}
         <div className={`border-2 border-blue-300 rounded-lg bg-blue-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
-          <div className={vertical ? (compact ? 'grid grid-cols-3 gap-1' : 'grid grid-cols-2 gap-1') : 'flex gap-1 flex-wrap'}>
+          <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-1 flex-wrap'}>
             {tools.map((tool) => {
               const isDeselect = tool.id === 'select' && hasSelection
               return (
