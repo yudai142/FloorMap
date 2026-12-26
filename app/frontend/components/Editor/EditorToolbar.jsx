@@ -175,7 +175,7 @@ export default function EditorToolbar({
         <div className={`border-2 border-green-300 rounded-lg bg-green-50 shadow-sm ${vertical ? 'p-1.5' : 'p-3'}`}>
           <div className={vertical ? 'flex flex-wrap items-center gap-1' : 'flex gap-2 items-center'}>
             <span className={`text-xs font-bold text-green-700 ${labelClass}`}>色:</span>
-            <div className={vertical ? 'grid grid-cols-4 gap-1' : 'flex gap-2'}>
+            <div className={vertical ? 'grid grid-cols-2 gap-1' : 'flex gap-2'}>
               {colorPresets.map((preset) => (
                 <button
                   key={preset.value}
