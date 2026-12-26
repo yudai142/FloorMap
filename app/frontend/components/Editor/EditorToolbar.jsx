@@ -66,7 +66,7 @@ export default function EditorToolbar({
     <div
       className={
         vertical
-          ? `editor-toolbar order-last flex max-h-[38vh] w-full shrink-0 flex-col overflow-hidden border-t border-base-300 bg-base-100 shadow-sm md:order-none md:h-full md:max-h-none md:border-r md:border-t-0 ${showLabels ? 'md:w-52' : 'md:w-32'}`
+          ? `editor-toolbar order-last flex max-h-[38vh] w-full shrink-0 flex-col overflow-hidden border-t border-base-300 bg-base-100 shadow-sm md:order-none md:h-full md:max-h-none md:border-r md:border-t-0 ${showLabels ? 'md:w-52' : 'md:w-24'}`
           : 'editor-toolbar bg-base-100 border-b border-base-300 shadow-sm'
       }
     >
@@ -77,7 +77,7 @@ export default function EditorToolbar({
               type="button"
               onClick={toggleLabels}
               aria-pressed={showLabels}
-              className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="whitespace-nowrap rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
             >
               {showLabels ? '文字あり' : 'アイコンのみ'}
             </button>
