@@ -8,9 +8,11 @@ import { useSeatManagement } from './hooks/useSeatManagement'
 import { useShapeDrawing } from './hooks/useShapeDrawing'
 import { useShapePreview } from './hooks/useShapePreview'
 import { snapToGrid, distanceToLine, isPointInPolygon } from './utils/snapToGrid'
+import { svgToPngBlob } from './utils/previewImage'
+import { getShapeBounds, isBoundsInside, offsetShape } from './utils/shapeBounds'
 import './Canvas.css'
 
-export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, canvasSize, onCanvasSizeChange }) {
+export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, onSaveReady, canvasSize, onCanvasSizeChange, persistence }) {
   const svgRef = useRef(null)
   const svgContainerRef = useRef(null)
   const scrollContainerRef = useRef(null)
@@ -21,6 +23,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
   const [polygonClosed, setPolygonClosed] = useState(true)
   const [isResizing, setIsResizing] = useState(null)
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 })
+  const groupDragRef = useRef(null)
 
   // Default canvas dimensions if not provided
   const canvasWidth = canvasSize?.width || room?.width || 1000
@@ -54,6 +57,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
     undo,
     redo,
     saveToHistory,
+    saveChanges,
     addShape,
     deleteShape,
     updateShape,
@@ -126,6 +130,29 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
   const getCsrfToken = useCallback(() => {
     return document.querySelector('meta[name="csrf-token"]')?.content || ''
   }, [])
+
+  const uploadPreview = useCallback(async () => {
+    const previewBlob = await svgToPngBlob(svgRef.current, canvasWidth, canvasHeight)
+    const previewForm = new FormData()
+    previewForm.append('preview_image', previewBlob, 'preview.png')
+    const previewResponse = await fetch(persistence.previewUrl, {
+      method: 'PATCH',
+      headers: { 'X-CSRF-Token': getCsrfToken() },
+      body: previewForm,
+    })
+    if (!previewResponse.ok) {
+      throw new Error('プレビュー画像の保存に失敗しました')
+    }
+  }, [persistence.previewUrl, canvasWidth, canvasHeight, getCsrfToken])
+
+  const previewPendingRef = useRef(Boolean(persistence.generatePreviewOnLoad))
+  useEffect(() => {
+    if (!previewPendingRef.current || !persistence.previewUrl) return
+    if (shapes.length !== initialShapes.length) return
+
+    previewPendingRef.current = false
+    uploadPreview().catch((err) => console.error('Preview generation failed:', err))
+  }, [shapes, initialShapes, persistence.previewUrl, uploadPreview])
 
   const getMousePosition = useCallback((e) => {
     if (!svgRef.current) return { x: 0, y: 0 }
@@ -212,9 +239,9 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
 
       // Save canvas size if changed
       console.log('handleSave - canvasSize:', canvasSize, 'room:', { width: room.width, height: room.height })
-      if (canvasSize && (canvasSize.width !== room.width || canvasSize.height !== room.height)) {
+      if (persistence.settingsUrl && canvasSize && (canvasSize.width !== room.width || canvasSize.height !== room.height)) {
         console.log('Saving canvas size:', canvasSize)
-        const sizeResponse = await fetch(`/rooms/${room.share_token}`, {
+        const sizeResponse = await fetch(persistence.settingsUrl, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
@@ -233,13 +260,13 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       }
 
       // Save shapes (floor plan)
-      const floorPlanResponse = await fetch(`/rooms/${room.share_token}/floor_plan.json`, {
+      const floorPlanResponse = await fetch(persistence.floorPlanUrl, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-Token': getCsrfToken(),
         },
-        body: JSON.stringify({ room: { floor_plan_data: validShapes } }),
+        body: JSON.stringify({ [persistence.floorPlanBodyKey]: { floor_plan_data: validShapes } }),
       })
       if (!floorPlanResponse.ok) {
         const errorText = await floorPlanResponse.text()
@@ -250,13 +277,13 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       // Save seats (create, update, delete)
       // Detect deleted seats (original seats that are no longer in current seats)
       const currentSeatIds = new Set(seats.map(s => s.id).filter(id => id > 0))
-      const deletedSeats = originalSeatsRef.current.filter(
-        originalSeat => originalSeat.id > 0 && !currentSeatIds.has(originalSeat.id)
-      )
+      const deletedSeats = persistence.seatsUrl
+        ? originalSeatsRef.current.filter(originalSeat => originalSeat.id > 0 && !currentSeatIds.has(originalSeat.id))
+        : []
 
       // Delete removed seats
       for (const deletedSeat of deletedSeats) {
-        const deleteResponse = await fetch(`/rooms/${room.share_token}/seats/${deletedSeat.id}.json`, {
+        const deleteResponse = await fetch(`${persistence.seatsUrl}/${deletedSeat.id}.json`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -270,10 +297,10 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       }
 
       // Send current seats state to server
-      for (const seat of seats) {
+      for (const seat of persistence.seatsUrl ? seats : []) {
         if (seat.id < 0) {
           // New seat - create it
-          const createResponse = await fetch(`/rooms/${room.share_token}/seats.json`, {
+          const createResponse = await fetch(`${persistence.seatsUrl}.json`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -309,7 +336,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
           }
         } else {
           // Existing seat - update position
-          const updateResponse = await fetch(`/rooms/${room.share_token}/seats/${seat.id}/position.json`, {
+          const updateResponse = await fetch(`${persistence.seatsUrl}/${seat.id}/position.json`, {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
@@ -329,10 +356,15 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
         }
       }
 
+      if (persistence.previewUrl) {
+        await uploadPreview()
+      }
+
       // Update the original seats reference for next save
       originalSeatsRef.current = seats.filter(s => s.id > 0)
 
-      setAlert({ type: 'success', message: '座席配置図を保存しました' })
+      saveChanges()
+      setAlert({ type: 'success', message: persistence.saveMessage })
       setTimeout(() => setAlert(null), 2000)
 
       if (onSave) {
@@ -343,7 +375,11 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
     } finally {
       setIsSaving(false)
     }
-  }, [room, shapes, seats, getCsrfToken, onSave, mergeSeat])
+  }, [room, shapes, seats, canvasSize, persistence, getCsrfToken, onSave, mergeSeat, uploadPreview, saveChanges])
+
+  useEffect(() => {
+    onSaveReady?.({ save: handleSave, saving: isSaving })
+  }, [handleSave, isSaving, onSaveReady])
 
   const handleMouseDown = useCallback((e) => {
     // Right-click: complete polygon
@@ -372,6 +408,19 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       }
     } else if (currentTool === 'select') {
       const clickedSeat = getSeatAtPoint(x, y)
+      const clickedShape = clickedSeat ? null : getShapeAtPoint(x, y)
+      const isSelectedSeat = (seat) => selectedElements.some((el) => el.type === 'seat' && el.id === seat.id)
+      const isSelectedShape = (shape) => selectedElements.some((el) => el.type === 'shape' && el.id === shape.id)
+      const clickedSelection = (clickedSeat && isSelectedSeat(clickedSeat)) || (clickedShape && isSelectedShape(clickedShape))
+      if (clickedSelection) {
+        groupDragRef.current = {
+          start: { x, y },
+          seats: seats.filter(isSelectedSeat).map((seat) => ({ ...seat })),
+          shapes: shapes.filter(isSelectedShape).map((shape) => ({ ...shape })),
+          moved: false,
+        }
+        return
+      }
       if (clickedSeat) {
         // Check if already selected
         const alreadySelected = selectedElements && selectedElements.some((el) => el.type === 'seat' && el.id === clickedSeat.id)
@@ -449,10 +498,20 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       }
     }
   }, [currentTool, drawMode, getMousePosition, getSeatAtPoint, getShapeAtPoint, createSeat, deleteSeat, deleteShape, updateShape, moveSeat,
-      addLine, addRectangle, addCircle, addArrow, addText, addPolygon, polygonPoints, drawingStart, polygonClosed])
+      addLine, addRectangle, addCircle, addArrow, addText, addPolygon, polygonPoints, drawingStart, polygonClosed, selectedElements, seats, shapes])
 
   const handleMouseMove = useCallback((e) => {
     const { x, y } = getMousePosition(e)
+
+    if (groupDragRef.current) {
+      const drag = groupDragRef.current
+      const dx = x - drag.start.x
+      const dy = y - drag.start.y
+      if (dx !== 0 || dy !== 0) drag.moved = true
+      drag.shapes.forEach((snapshot) => updateShape(snapshot.id, offsetShape(snapshot, dx, dy)))
+      drag.seats.forEach((snapshot) => mergeSeat({ ...snapshot, x: snapshot.x + dx, y: snapshot.y + dy }))
+      return
+    }
 
     if (dragging && currentTool === 'select') {
       const newX = Math.max(0, Math.min(x - dragging.offsetX, canvasWidth))
@@ -489,10 +548,20 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
     }
   }, [getMousePosition, dragging, currentTool, drawingStart, drawMode, canvasWidth, canvasHeight, seats, shapes,
       mergeSeat, updateLinePreview, updateRectanglePreview, updateCirclePreview, updateArrowPreview, setDrawingStart, polygonPoints,
-      updateShape, snapToGrid])
+      updateShape, snapToGrid, selectionStart, setSelectionBox])
 
   const handleMouseUp = useCallback((e) => {
     const { x, y } = getMousePosition(e)
+
+    if (groupDragRef.current) {
+      const drag = groupDragRef.current
+      groupDragRef.current = null
+      if (drag.moved) {
+        const state = useEditorStore.getState()
+        saveToHistory(state.seats, state.shapes)
+      }
+      return
+    }
 
     if (dragging && currentTool === 'select') {
       const newX = Math.max(0, Math.min(x - dragging.offsetX, canvasWidth))
@@ -520,40 +589,8 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       })
 
       shapes.forEach((shape) => {
-        let isSelected = false
-        if (shape.type === 'line' || shape.type === 'arrow') {
-          if (
-            shape.x1 >= selectionBox.x &&
-            shape.x1 <= selectionBox.x + selectionBox.width &&
-            shape.y1 >= selectionBox.y &&
-            shape.y1 <= selectionBox.y + selectionBox.height &&
-            shape.x2 >= selectionBox.x &&
-            shape.x2 <= selectionBox.x + selectionBox.width &&
-            shape.y2 >= selectionBox.y &&
-            shape.y2 <= selectionBox.y + selectionBox.height
-          ) {
-            isSelected = true
-          }
-        } else if (shape.type === 'rectangle') {
-          if (
-            shape.x >= selectionBox.x &&
-            shape.x + shape.width <= selectionBox.x + selectionBox.width &&
-            shape.y >= selectionBox.y &&
-            shape.y + shape.height <= selectionBox.y + selectionBox.height
-          ) {
-            isSelected = true
-          }
-        } else if (shape.type === 'circle') {
-          if (
-            shape.cx - shape.r >= selectionBox.x &&
-            shape.cx + shape.r <= selectionBox.x + selectionBox.width &&
-            shape.cy - shape.r >= selectionBox.y &&
-            shape.cy + shape.r <= selectionBox.y + selectionBox.height
-          ) {
-            isSelected = true
-          }
-        }
-        if (isSelected) {
+        const bounds = getShapeBounds(shape)
+        if (bounds && isBoundsInside(bounds, selectionBox)) {
           newSelected.push({ type: 'shape', id: shape.id })
         }
       })
@@ -581,7 +618,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
     }
   }, [getMousePosition, dragging, currentTool, drawingStart, drawMode, canvasWidth, canvasHeight, seats, shapes,
       moveSeat, setDragging, setDrawingStart, clearPreview, addLine, addRectangle, addCircle, addArrow, setSelectedElements, setSelectionStart, setSelectionBox,
-      updateShape, snapToGrid, mergeSeat, setAlert])
+      updateShape, snapToGrid, mergeSeat, setAlert, selectionStart, selectionBox, setSelectedElements, saveToHistory])
 
   // 親コンテナのサイズに基づいてリサイズ方向を判定
   const getResizeDirection = (e) => {
@@ -649,7 +686,36 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
   }, [isResizing, dragStart, onCanvasSizeChange])
 
   return (
-    <div className="canvas-editor-container flex flex-col h-screen bg-base-100">
+    <div className="canvas-editor-container flex h-full min-h-0 flex-col bg-base-100 md:flex-row">
+      {/* Main Controls */}
+      <EditorToolbar
+        currentTool={currentTool}
+        onUndo={undo}
+        onRedo={redo}
+        historyIndex={historyIndex}
+        historyLength={history.length}
+        vertical
+      />
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      {/* Zoom Bar (キャンバスの上) */}
+      <div className="flex shrink-0 items-center justify-end gap-2 border-b border-slate-200 bg-white px-3 py-1">
+        <button
+          type="button"
+          onClick={() => setShowGrid(!showGrid)}
+          aria-pressed={showGrid}
+          className={`btn btn-xs h-6 min-h-0 gap-1 font-medium border-2 text-slate-900 ${
+            showGrid ? 'btn-success border-slate-900' : 'btn-outline border-slate-300 hover:border-cyan-400 hover:bg-cyan-100'
+          }`}
+        >
+          ⊞ グリッド
+        </button>
+        <span className="text-xs font-bold text-cyan-700">ズーム</span>
+        <button type="button" onClick={handleZoomOut} aria-label="縮小" className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 w-6 p-0 font-bold">−</button>
+        <span className="w-12 rounded bg-cyan-50 px-1 py-0.5 text-center text-xs font-bold text-cyan-700">{Math.round(zoom * 100)}%</span>
+        <button type="button" onClick={handleZoomIn} aria-label="拡大" className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 w-6 p-0 font-bold">+</button>
+        <button type="button" onClick={handleZoomReset} className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 font-bold">リセット</button>
+      </div>
       {/* Polygon Cancel/Confirm Button */}
       {currentTool === "polygon" && polygonPoints && polygonPoints.length > 0 && (
         <div className="bg-blue-100 border border-blue-300 rounded mx-4 mt-4 p-3 flex items-center justify-between">
@@ -722,26 +788,8 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
         </div>
       )}
 
-      {/* Main Controls */}
-      <EditorToolbar
-        currentTool={currentTool}
-        zoom={zoom}
-        showGrid={showGrid}
-        onZoomIn={handleZoomIn}
-        onZoomOut={handleZoomOut}
-        onZoomReset={handleZoomReset}
-        onToggleGrid={() => setShowGrid(!showGrid)}
-        onUndo={undo}
-        onRedo={redo}
-        onSave={handleSave}
-        isSaving={isSaving}
-        hasUnsavedChanges={hasUnsavedChanges}
-        historyIndex={historyIndex}
-        historyLength={history.length}
-      />
-
       {/* Canvas Area */}
-      <div ref={scrollContainerRef} className="canvas-scroll-container flex-1 overflow-auto bg-slate-100">
+      <div ref={scrollContainerRef} className="canvas-scroll-container min-h-0 flex-1 overflow-auto bg-slate-100">
         <div
           ref={svgContainerRef}
           className="canvas-container inline-block p-6"
@@ -871,7 +919,12 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
 
               {/* Seats */}
               {seats.map((seat) => (
-                <SeatRenderer key={seat.id} seat={seat} onDelete={deleteSeat} />
+                <SeatRenderer
+                  key={seat.id}
+                  seat={seat}
+                  onDelete={deleteSeat}
+                  isSelected={selectedElements.some((el) => el.type === 'seat' && el.id === seat.id)}
+                />
               ))}
 
               {/* キャンバスの右端と下の青い枠線（最後に描画して前面に表示） */}
@@ -940,6 +993,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
           {seats.length} 個の座席 • {shapes.length} 個の図形
         </span>
         {hasUnsavedChanges && <span className="ml-4 text-orange-600">● 未保存の変更</span>}
+      </div>
       </div>
     </div>
   )
