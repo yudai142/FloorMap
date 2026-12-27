@@ -704,11 +704,12 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
           type="button"
           onClick={() => setShowGrid(!showGrid)}
           aria-pressed={showGrid}
-          className={`btn btn-xs h-6 min-h-0 gap-1 font-medium border-2 text-slate-900 ${
-            showGrid ? 'btn-success border-slate-900' : 'btn-outline border-slate-300 hover:border-cyan-400 hover:bg-cyan-100'
+          className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-md border px-2 text-xs font-bold ${
+            showGrid ? 'border-cyan-500 bg-cyan-400 text-slate-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-cyan-50'
           }`}
         >
-          ⊞ グリッド
+          <span aria-hidden="true">⊞</span>
+          グリッド
         </button>
         <span className="text-xs font-bold text-cyan-700">ズーム</span>
         <button type="button" onClick={handleZoomOut} aria-label="縮小" className="btn btn-xs btn-outline hover:btn-info h-6 min-h-0 w-6 p-0 font-bold">−</button>
