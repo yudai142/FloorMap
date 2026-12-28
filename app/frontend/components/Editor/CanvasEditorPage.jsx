@@ -32,10 +32,9 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
 
   const hasUnsavedChanges = useEditorStore((state) => state.hasUnsavedChanges)
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false)
+  // スマホでは設定の並びを初期状態で隠し、ボタンで開く（PC は常に表示）
+  const [isSettingsVisible, setIsSettingsVisible] = useState(false)
   const [templatePage, setTemplatePage] = useState(1)
-  const [isSettingsOpen, setIsSettingsOpen] = useState(() =>
-    typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches
-  )
   const [saver, setSaver] = useState(null)
   const [templatesPerPage, setTemplatesPerPage] = useState(9)
   const pageCount = Math.max(1, Math.ceil((templates?.length || 0) / templatesPerPage))
@@ -175,55 +174,16 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
             <span className="badge badge-lg">
               {canvasSize.width} × {canvasSize.height}px
             </span>
-            <div className="flex w-full flex-wrap items-center justify-end gap-2 md:ml-auto md:w-auto">
-              <button
-                type="button"
-                onClick={() => saver?.save()}
-                disabled={!saver || saver.saving}
-                aria-label="保存"
-                className="whitespace-nowrap rounded-md border border-lime-500 bg-lime-400 px-3 py-1 md:px-4 text-sm font-bold text-slate-900 hover:bg-lime-300 disabled:opacity-60"
-              >
-                {saver?.saving ? '保存中...' : '💾 保存'}
-              </button>
-              {saveAsTemplateUrl && (
-                <button
-                  type="button"
-                  onClick={saveAsTemplate}
-                  disabled={saver?.saving}
-                  className="whitespace-nowrap rounded-md border border-indigo-400 bg-indigo-200 px-3 py-1 md:px-4 text-sm font-bold text-slate-900 hover:bg-indigo-300 disabled:opacity-60"
-                >
-                  📋 テンプレートとして保存
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsSettingsOpen((open) => !open)}
-                aria-expanded={isSettingsOpen}
-                className="whitespace-nowrap rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50"
-              >
-                {isSettingsOpen ? '設定を閉じる' : '設定を開く'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <Canvas
-          room={{ ...entity, width: canvasSize.width, height: canvasSize.height }}
-          initialShapes={shapes || []}
-          initialSeats={seats || []}
-          onSave={handleSaveCanvas}
-          onSaveReady={setSaver}
-          canvasSize={canvasSize}
-          onCanvasSizeChange={setCanvasSize}
-          persistence={persistence}
-        />
-        </div>
-        {isSettingsOpen && (
-        <aside className="max-h-[40vh] w-full shrink-0 space-y-4 overflow-y-auto border-t border-slate-200 bg-white p-4 md:max-h-none md:w-80 md:border-l md:border-t-0">
-          <div className="flex items-center gap-4 mt-2">
+            <button
+              type="button"
+              onClick={() => setIsSettingsVisible((open) => !open)}
+              aria-expanded={isSettingsVisible}
+              className="whitespace-nowrap rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50 md:hidden"
+            >
+              {isSettingsVisible ? '設定を閉じる' : '設定'}
+            </button>
+            <div className={`${isSettingsVisible ? 'flex' : 'hidden'} flex-wrap items-center gap-2 md:flex`}>
+          <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <label className="text-sm text-slate-600">幅:</label>
               <input
@@ -255,7 +215,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
           </div>
 
           {showAutoCheckout && (
-          <div className="flex items-center gap-4 mt-3 p-3 bg-blue-50 rounded border border-blue-200">
+          <div className="flex items-center gap-3 rounded border border-blue-200 bg-blue-50 px-2 py-1">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -283,7 +243,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
           )}
 
           {templates && (
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -297,6 +257,31 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
               {importError && <span className="text-sm text-red-600">{importError}</span>}
             </div>
           )}
+            </div>
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 md:ml-auto md:w-auto">
+              <button
+                type="button"
+                onClick={() => saver?.save()}
+                disabled={!saver || saver.saving}
+                aria-label="保存"
+                className="whitespace-nowrap rounded-md border border-lime-500 bg-lime-400 px-3 py-1 md:px-4 text-sm font-bold text-slate-900 hover:bg-lime-300 disabled:opacity-60"
+              >
+                {saver?.saving ? '保存中...' : '💾 保存'}
+              </button>
+              {saveAsTemplateUrl && (
+                <button
+                  type="button"
+                  onClick={saveAsTemplate}
+                  disabled={saver?.saving}
+                  className="whitespace-nowrap rounded-md border border-indigo-400 bg-indigo-200 px-3 py-1 md:px-4 text-sm font-bold text-slate-900 hover:bg-indigo-300 disabled:opacity-60"
+                >
+                  📋 テンプレートとして保存
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
 
           {templates && isTemplateModalOpen && (
             <div
@@ -366,8 +351,20 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
               </div>
             </div>
           )}
-        </aside>
-        )}
+
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <Canvas
+          room={{ ...entity, width: canvasSize.width, height: canvasSize.height }}
+          initialShapes={shapes || []}
+          initialSeats={seats || []}
+          onSave={handleSaveCanvas}
+          onSaveReady={setSaver}
+          canvasSize={canvasSize}
+          onCanvasSizeChange={setCanvasSize}
+          persistence={persistence}
+        />
+        </div>
       </div>
 
       {/* Footer */}
