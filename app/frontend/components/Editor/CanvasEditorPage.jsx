@@ -156,6 +156,30 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
     }
   }
 
+  const saveActions = (
+    <>
+            <button
+              type="button"
+              onClick={() => saver?.save()}
+              disabled={!saver || saver.saving}
+              aria-label="保存"
+              className="whitespace-nowrap rounded-md border border-lime-500 bg-lime-400 px-3 py-0.5 text-xs font-bold text-slate-900 hover:bg-lime-300 disabled:opacity-60"
+            >
+              {saver?.saving ? '保存中...' : '💾 保存'}
+            </button>
+            {saveAsTemplateUrl && (
+              <button
+                type="button"
+                onClick={saveAsTemplate}
+                disabled={saver?.saving}
+                className="whitespace-nowrap rounded-md border border-indigo-400 bg-indigo-200 px-3 py-0.5 text-xs font-bold text-slate-900 hover:bg-indigo-300 disabled:opacity-60"
+              >
+                📋 テンプレートとして保存
+              </button>
+            )}
+    </>
+  )
+
   return (
     <div className="flex h-[calc(100vh-6rem)] min-h-[560px] flex-col bg-base-100">
       {/* Header */}
@@ -258,27 +282,6 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
             </div>
           )}
             </div>
-            <div className="flex w-full flex-wrap items-center justify-end gap-2 md:ml-auto md:w-auto">
-              <button
-                type="button"
-                onClick={() => saver?.save()}
-                disabled={!saver || saver.saving}
-                aria-label="保存"
-                className="whitespace-nowrap rounded-md border border-lime-500 bg-lime-400 px-3 py-1 md:px-4 text-sm font-bold text-slate-900 hover:bg-lime-300 disabled:opacity-60"
-              >
-                {saver?.saving ? '保存中...' : '💾 保存'}
-              </button>
-              {saveAsTemplateUrl && (
-                <button
-                  type="button"
-                  onClick={saveAsTemplate}
-                  disabled={saver?.saving}
-                  className="whitespace-nowrap rounded-md border border-indigo-400 bg-indigo-200 px-3 py-1 md:px-4 text-sm font-bold text-slate-900 hover:bg-indigo-300 disabled:opacity-60"
-                >
-                  📋 テンプレートとして保存
-                </button>
-              )}
-            </div>
           </div>
         </div>
       </div>
@@ -360,6 +363,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
           initialSeats={seats || []}
           onSave={handleSaveCanvas}
           onSaveReady={setSaver}
+          actions={saveActions}
           canvasSize={canvasSize}
           onCanvasSizeChange={setCanvasSize}
           persistence={persistence}

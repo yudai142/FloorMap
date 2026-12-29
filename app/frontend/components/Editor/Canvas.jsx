@@ -12,7 +12,7 @@ import { svgToPngBlob } from './utils/previewImage'
 import { getShapeBounds, isBoundsInside, offsetShape } from './utils/shapeBounds'
 import './Canvas.css'
 
-export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, onSaveReady, canvasSize, onCanvasSizeChange, persistence }) {
+export default function Canvas({ room = {}, initialShapes = [], initialSeats = [], onSave, onSaveReady, canvasSize, onCanvasSizeChange, persistence, actions }) {
   const svgRef = useRef(null)
   const svgContainerRef = useRef(null)
   const scrollContainerRef = useRef(null)
@@ -699,7 +699,8 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {/* Zoom Bar (キャンバスの上) */}
-      <div className="flex shrink-0 items-center justify-end gap-2 border-b border-slate-200 bg-white px-3 py-1">
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-b border-slate-200 bg-white px-3 py-1">
+        {actions}
         <button
           type="button"
           onClick={() => setShowGrid(!showGrid)}
