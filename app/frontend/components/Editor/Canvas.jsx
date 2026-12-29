@@ -700,7 +700,7 @@ export default function Canvas({ room = {}, initialShapes = [], initialSeats = [
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {/* Zoom Bar (キャンバスの上) */}
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-b border-slate-200 bg-white px-3 py-1">
-        {actions}
+        {actions && <div className="mr-auto flex items-center gap-2">{actions}</div>}
         <button
           type="button"
           onClick={() => setShowGrid(!showGrid)}
