@@ -186,16 +186,16 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
       <div className="bg-white border-b border-base-300 shadow-sm">
         <div className="max-w-full px-4 py-3">
           <div className="flex flex-wrap items-center gap-2 md:gap-4">
-            <a href={backHref} className="text-sm font-medium text-blue-600 hover:text-blue-800">
+            <a href={backHref} className="shrink-0 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-800">
               ← 戻る
             </a>
-            <h1 className="text-2xl font-bold text-slate-900">{entity.name}</h1>
+            <h1 className="min-w-0 flex-1 basis-full break-all text-xl font-bold text-slate-900 md:basis-auto md:text-2xl">{entity.name}</h1>
             {hasUnsavedChanges && (
-              <span className="px-3 py-1 rounded-full bg-orange-500 text-white text-sm font-semibold shadow">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-orange-500 px-3 py-1 text-sm font-semibold text-white shadow">
                 ● 未保存の変更
               </span>
             )}
-            <span className="badge badge-lg">
+            <span className="badge badge-lg shrink-0 whitespace-nowrap">
               {canvasSize.width} × {canvasSize.height}px
             </span>
             <button
