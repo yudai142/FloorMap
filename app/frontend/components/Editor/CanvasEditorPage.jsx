@@ -189,7 +189,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
             <a href={backHref} className="shrink-0 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-800">
               ← 戻る
             </a>
-            <h1 className="min-w-0 flex-1 basis-full break-all text-xl font-bold text-slate-900 md:basis-auto md:text-2xl">{entity.name}</h1>
+            <h1 title={entity.name} className="min-w-0 flex-1 basis-full truncate text-xl font-bold text-slate-900 md:basis-auto md:text-2xl">{entity.name}</h1>
             {hasUnsavedChanges && (
               <span className="shrink-0 whitespace-nowrap rounded-full bg-orange-500 px-3 py-1 text-sm font-semibold text-white shadow">
                 ● 未保存の変更
