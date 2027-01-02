@@ -10,7 +10,7 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
       alert('未保存の変更があります。先に保存してから、テンプレートとして保存してください')
       return
     }
-    const name = window.prompt('テンプレート名', entity.name)
+    const name = window.prompt('テンプレート名', savedName)
     if (!name || !name.trim()) return
 
     const response = await fetch(saveAsTemplateUrl, {
@@ -32,6 +32,59 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
 
   const hasUnsavedChanges = useEditorStore((state) => state.hasUnsavedChanges)
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false)
+  // ルーム名・テンプレート名の編集（入力欄からフォーカスが外れたときに保存する）
+  const nameUrl = persistence?.nameUrl
+  const [savedName, setSavedName] = useState(entity.name)
+  const [nameDraft, setNameDraft] = useState(entity.name)
+  const [nameError, setNameError] = useState(null)
+  const [isSavingName, setIsSavingName] = useState(false)
+  const nameCancelRef = useRef(false)
+
+  const saveName = async () => {
+    if (nameCancelRef.current) {
+      nameCancelRef.current = false
+      return
+    }
+    if (!nameUrl || isSavingName) return
+    const next = nameDraft.trim()
+    if (next === savedName) {
+      setNameDraft(savedName)
+      setNameError(null)
+      return
+    }
+    if (!next) {
+      setNameDraft(savedName)
+      setNameError('名前を入力してください')
+      return
+    }
+
+    setIsSavingName(true)
+    setNameError(null)
+    try {
+      const response = await fetch(nameUrl, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
+        },
+        body: JSON.stringify({ [persistence.nameBodyKey]: { name: next } }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        setNameDraft(savedName)
+        setNameError(data?.errors?.name?.[0] || '名前を変更できませんでした')
+        return
+      }
+      setSavedName(next)
+      setNameDraft(next)
+    } catch {
+      setNameDraft(savedName)
+      setNameError('名前を変更できませんでした')
+    } finally {
+      setIsSavingName(false)
+    }
+  }
   // スマホでは設定の並びを初期状態で隠し、ボタンで開く（PC は常に表示）
   const [isSettingsVisible, setIsSettingsVisible] = useState(false)
   const [templatePage, setTemplatePage] = useState(1)
@@ -189,7 +242,28 @@ export default function CanvasEditorPage({ entity, backHref, shapes, seats, curr
             <a href={backHref} className="shrink-0 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-800">
               ← 戻る
             </a>
-            <h1 title={entity.name} className="min-w-0 flex-1 basis-full truncate text-xl font-bold text-slate-900 md:basis-auto md:text-2xl">{entity.name}</h1>
+            <div className="flex min-w-0 flex-1 basis-full flex-col md:basis-auto">
+              <input
+                type="text"
+                aria-label="名前"
+                title={nameDraft}
+                value={nameDraft}
+                disabled={!nameUrl || isSavingName}
+                onChange={(e) => setNameDraft(e.target.value)}
+                onBlur={saveName}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur()
+                  if (e.key === 'Escape') {
+                    nameCancelRef.current = true
+                    setNameDraft(savedName)
+                    setNameError(null)
+                    e.currentTarget.blur()
+                  }
+                }}
+                className="min-w-0 truncate rounded border border-transparent bg-transparent px-1 py-0.5 text-xl font-bold text-slate-900 hover:border-slate-300 focus:border-blue-400 focus:bg-white focus:outline-none disabled:cursor-default md:text-2xl"
+              />
+              {nameError && <span className="px-1 text-sm text-red-600">{nameError}</span>}
+            </div>
             {hasUnsavedChanges && (
               <span className="shrink-0 whitespace-nowrap rounded-full bg-orange-500 px-3 py-1 text-sm font-semibold text-white shadow">
                 ● 未保存の変更

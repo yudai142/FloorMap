@@ -18,6 +18,8 @@ export default function FloorPlanTemplatesCanvasEditor({ template, shapes_data, 
       seats={seats}
       currentUser={current_user}
       persistence={{
+        nameUrl: `/floor_plan_templates/${template.id}`,
+        nameBodyKey: 'floor_plan_template',
         floorPlanUrl: `/floor_plan_templates/${template.id}/canvas_editor`,
         floorPlanBodyKey: 'floor_plan_template',
         settingsUrl: null,
