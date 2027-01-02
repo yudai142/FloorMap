@@ -1,6 +1,5 @@
 .canvas-editor-container {
   display: flex;
-  flex-direction: column;
   background-color: #f8fafc;
 }
 
